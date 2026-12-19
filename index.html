@@ -612,17 +612,23 @@ const CARS = [
   { id: 'tracker', name: 'Tracker', kind: 'suv',   color: 0xee8a1d, max: 40, acc: 16,   steer: 1.7, note: "Kuchli va mustahkam", price: 250000 }
 ];
 const DIMS = { sedan: { w: 1.74, l: 4.5, m: 1 }, suv: { w: 1.78, l: 4.3, m: 1.3 }, van: { w: 1.4, l: 3.3, m: 1.1 }, bus: { w: 2.5, l: 10.2, m: 4 } };
-const STREETS_V = ["Amir Temur ko'chasi", "Navoiy ko'chasi", "Bunyodkor shoh ko'chasi", "Shota Rustaveli ko'chasi", "Mustaqillik ko'chasi", "Yunusobod ko'chasi", "Oybek ko'chasi", "Buyuk Ipak Yo'li", "Chilonzor ko'chasi"];
-const STREETS_H = ["Qatortol ko'chasi", "Furqat ko'chasi", "Mirzo Ulug'bek ko'chasi", "Muqimiy ko'chasi", "Afrosiyob ko'chasi", "Abdulla Qodiriy ko'chasi", "Taraqqiyot ko'chasi", "Qorasaroy ko'chasi", "Do'stlik ko'chasi"];
+const STREETS_V = ["Chilonzor ko'chasi", "Bunyodkor shoh ko'chasi", "Qatortol ko'chasi", "Shota Rustaveli ko'chasi", "Amir Temur ko'chasi", "Mustaqillik ko'chasi", "Mirzo Ulug'bek ko'chasi", "Yunusobod ko'chasi", "Oybek ko'chasi"];
+const STREETS_H = ["Buyuk Ipak Yo'li", "Furqat ko'chasi", "Abdulla Qodiriy ko'chasi", "Muqimiy ko'chasi", "Navoiy ko'chasi", "Afrosiyob ko'chasi", "Taraqqiyot ko'chasi", "Do'stlik ko'chasi", "Qorasaroy ko'chasi"];
 const LANDMARKS = [
-  { name: 'Toshkent teleminorasi', i: 6, j: 6 },
-  { name: 'Minor masjidi', i: 2, j: 5 },
-  { name: 'Chorsu bozori', i: 1, j: 2 },
-  { name: 'Amir Temur xiyoboni', i: 4, j: 3 },
-  { name: 'Mustaqillik maydoni', i: 5, j: 5 },
-  { name: 'Magic City', i: 7, j: 2 },
-  { name: 'Toshkent vokzali', i: 3, j: 7 }
+  { name: 'Amir Temur xiyoboni', i: 4, j: 4 },
+  { name: 'Mustaqillik maydoni', i: 5, j: 6 },
+  { name: 'Alisher Navoiy teatri', i: 3, j: 4 },
+  { name: "O'zbekiston mehmonxonasi", i: 5, j: 4 },
+  { name: 'Chorsu bozori', i: 1, j: 4 },
+  { name: 'Toshkent teleminorasi', i: 2, j: 7 },
+  { name: 'Minor masjidi', i: 4, j: 7 },
+  { name: 'Toshkent City', i: 3, j: 6 },
+  { name: 'Magic City', i: 7, j: 5 },
+  { name: 'Toshkent vokzali', i: 2, j: 1 }
 ];
+/* svetoforlar faqat yirik chorrahalarda (Toshkentdagidek), qolganlarida yo'l berish */
+const LITR = [2, 4, 6];
+function hasLight(i, j) { return LITR.indexOf(i) >= 0 && LITR.indexOf(j) >= 0; }
 
 /* ---------- renderer / scene ---------- */
 const canvas = $('gl');
@@ -896,6 +902,7 @@ function buildCity() {
   // traffic light poles and heads
   const poles = [], hx = [], hz = [];
   for (const [i, j] of inter) {
+    if (!hasLight(i, j)) continue;
     const cx = i * P, cz = j * P;
     poles.push([cx - 9.5, 2.6, cz + 9.5]); hx.push([cx - 9.5, 5.4, cz + 9.5]);
     poles.push([cx + 9.5, 2.6, cz - 9.5]); hx.push([cx + 9.5, 5.4, cz - 9.5]);
@@ -916,6 +923,7 @@ function buildCity() {
     });
   };
   for (const [i, j] of inter) {
+    if (!hasLight(i, j)) continue;
     const cx = i * P, cz = j * P;
     addHead([cx - 9.5, 0, cz + 9.5], 'x', -1); addHead([cx + 9.5, 0, cz - 9.5], 'x', 1);
     addHead([cx - 9.5, 0, cz - 9.5], 'z', -1); addHead([cx + 9.5, 0, cz + 9.5], 'z', 1);
@@ -928,17 +936,42 @@ function buildCity() {
 
   // blocks
   const trees = [];
-  const special = { '6,6': 'tower', '2,5': 'mosque', '1,2': 'bazaar', '4,3': 'park', '3,5': 'park', '5,5': 'plaza', '3,7': 'station' };
+  const special = { '2,7': 'tower', '4,7': 'mosque', '1,4': 'bazaar', '4,4': 'amirtemur', '3,4': 'opera', '5,4': 'hotel', '5,6': 'plaza', '3,6': 'cityhigh', '2,1': 'station', '7,5': 'park', '6,2': 'park', '4,2': 'park' };
   for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
     const key = a + ',' + b, bl = { cols: [] }; blocks[key] = bl;
     const S = P - R, x0 = a * P + R / 2, z0 = b * P + R / 2;
-    let kind = special[key]; if (!kind && sr() < 0.1) kind = 'park';
-    const downtown = a >= 3 && a <= 5 && b >= 3 && b <= 5;
+    let kind = special[key]; if (!kind && sr() < 0.06 && !(a <= 1 && b >= 2 && b <= 5)) kind = 'park';
+    const downtown = a >= 3 && a <= 5 && b >= 3 && b <= 6, oldTown = a <= 1 && b >= 2 && b <= 5;
     const isPark = kind === 'park' || kind === 'plaza';
     const base = new T.Mesh(boxG(S, 0.25, S), isPark ? mat(kind === 'plaza' ? 0xcfc6b0 : 0x5f8c4a) : pavingMat);
     base.position.set(x0 + S / 2, 0.125, z0 + S / 2); scene.add(base);
     const ci = (sr() * 7) | 0;
-    if (kind === 'tower') {
+    if (kind === 'amirtemur') {
+      const cx0 = x0 + S / 2, cz0 = z0 + S / 2;
+      const fo = new T.Mesh(new T.CylinderGeometry(9, 9.6, 0.7, 24), mat(0x7fb8c9)); fo.position.set(cx0, 0.6, cz0 + 14); scene.add(fo);
+      const ped = new T.Mesh(boxG(5, 7, 5), mat(0x9a948a)); ped.position.set(cx0, 3.75, cz0 - 4); scene.add(ped);
+      const bronze = mat(0x5e4f34), hb = new T.Mesh(new T.SphereGeometry(2.4, 12, 8), bronze); hb.scale.set(0.8, 0.7, 1.6); hb.position.set(cx0, 9.1, cz0 - 4); scene.add(hb);
+      const nk = new T.Mesh(new T.CylinderGeometry(0.6, 0.9, 2.6, 8), bronze); nk.position.set(cx0, 10.4, cz0 - 2.6); nk.rotation.x = 0.5; scene.add(nk);
+      const rd = new T.Mesh(new T.CylinderGeometry(0.7, 0.9, 2.2, 8), bronze); rd.position.set(cx0, 11.2, cz0 - 4.2); scene.add(rd);
+      const rh = new T.Mesh(new T.SphereGeometry(0.6, 8, 6), bronze); rh.position.set(cx0, 12.6, cz0 - 4.2); scene.add(rh);
+      bl.cols.push({ x0: cx0 - 3, x1: cx0 + 3, z0: cz0 - 7, z1: cz0 - 1 }, { x0: cx0 - 9, x1: cx0 + 9, z0: cz0 + 5, z1: cz0 + 23 });
+      for (let k = 0; k < 26; k++) { const tx = x0 + sRnd(3, S - 3), tz = z0 + sRnd(3, S - 3); if (Math.abs(tx - cx0) < 11 && tz > cz0 - 8 && tz < cz0 + 24) continue; trees.push([tx, 0.25, tz, 0, sRnd(1.0, 1.5)]); }
+    } else if (kind === 'opera') {
+      const cc = x0 + S / 2, zz = z0 + S / 2, cream = mat(0xe6d9b8), colM = mat(0xf2ead2);
+      const bd = new T.Mesh(boxG(40, 16, 24), cream); bd.position.set(cc, 8.25, zz - 8); bd.castShadow = true; scene.add(bd);
+      const roofB = new T.Mesh(boxG(42, 1.2, 26), mat(0xb9ad92)); roofB.position.set(cc, 16.8, zz - 8); scene.add(roofB);
+      for (let k = 0; k < 8; k++) { const cl = new T.Mesh(new T.CylinderGeometry(0.8, 0.9, 13, 10), colM); cl.position.set(cc - 15.4 + k * 4.4, 6.75, zz + 6.2); scene.add(cl); }
+      const pd = new T.Mesh(boxG(36, 2.4, 3), colM); pd.position.set(cc, 14.3, zz + 6.2); scene.add(pd);
+      dome(cc, 17.4, zz - 8, 8);
+      bl.cols.push({ x0: cc - 20, x1: cc + 20, z0: zz - 20, z1: zz + 8 });
+      const fo = new T.Mesh(new T.CylinderGeometry(4.5, 4.9, 0.7, 18), mat(0x7fb8c9)); fo.position.set(cc, 0.6, zz + 20); scene.add(fo);
+      for (let k = 0; k < 10; k++) trees.push([x0 + sRnd(3, S - 3), 0.25, zz + sRnd(10, S / 2 - 2), 0, sRnd(1.0, 1.4)]);
+    } else if (kind === 'hotel') {
+      building(x0 + 4, z0 + 8, 46, 20, 52, 4, bl);
+      building(x0 + 4, z0 + 32, 22, 12, 14, 2, bl);
+    } else if (kind === 'cityhigh') {
+      building(x0 + 3, z0 + 3, 18, 18, 78, 3, bl); building(x0 + 25, z0 + 3, 16, 16, 64, 6, bl); building(x0 + 3, z0 + 26, 16, 16, 90, 0, bl); building(x0 + 24, z0 + 26, 18, 18, 56, 9, bl);
+    } else if (kind === 'tower') {
       const tx = x0 + S / 2, tz = z0 + S / 2;
       const shaft = new T.Mesh(new T.CylinderGeometry(1.3, 2.4, 120, 10), mat(0xd9d6cf)); shaft.position.set(tx, 60, tz); scene.add(shaft);
       const pod = new T.Mesh(new T.CylinderGeometry(7, 5, 9, 14), mat(0xc9c7c2)); pod.position.set(tx, 100, tz); scene.add(pod);
@@ -958,6 +991,24 @@ function buildCity() {
       if (kind === 'park') { const f = new T.Mesh(new T.CylinderGeometry(5, 5.5, 0.8, 16), mat(0x7fb8c9)); f.position.set(x0 + S / 2, 0.65, z0 + S / 2); scene.add(f); bl.cols.push({ x0: x0 + S / 2 - 5, x1: x0 + S / 2 + 5, z0: z0 + S / 2 - 5, z1: z0 + S / 2 + 5 }); }
       else { const mon = new T.Mesh(new T.CylinderGeometry(1.2, 1.6, 12, 8), mat(0xaaa59a)); mon.position.set(x0 + S / 2, 6.25, z0 + S / 2); scene.add(mon); bl.cols.push({ x0: x0 + S / 2 - 1.6, x1: x0 + S / 2 + 1.6, z0: z0 + S / 2 - 1.6, z1: z0 + S / 2 + 1.6 }); }
       for (let k = 0; k < 14; k++) { const tx = x0 + sRnd(3, S - 3), tz = z0 + sRnd(3, S - 3); if (Math.abs(tx - x0 - S / 2) < 7 && Math.abs(tz - z0 - S / 2) < 7) continue; trees.push([tx, 0.25, tz, 0, sRnd(0.9, 1.4)]); }
+    } else if (oldTown) {
+      /* eski shahar: past hovlilar, paxsa devorlar, mahalla */
+      const clay = [0xd8c39a, 0xcdb48a, 0xe0d2b0, 0xc9a97a];
+      for (let lx = 0; lx < 3; lx++) for (let lz = 0; lz < 3; lz++) {
+        const px = x0 + 2 + lx * 14, pz = z0 + 2 + lz * 14, hh = sRnd(3.6, 6.5), c = clay[(lx + lz * 3 + a + b) % 4];
+        const hs = new T.Mesh(boxG(9, hh, 8), mat(c)); hs.position.set(px + 4.5, 0.25 + hh / 2, pz + 4); hs.castShadow = true; scene.add(hs);
+        const rf = new T.Mesh(boxG(9.6, 0.4, 8.6), mat(0x9b8466)); rf.position.set(px + 4.5, 0.25 + hh + 0.2, pz + 4); scene.add(rf);
+        const dr = new T.Mesh(boxG(1.6, 2.4, 0.2), mat(0x6a4a2d)); dr.position.set(px + 4.5, 1.45, pz + 8.05); scene.add(dr);
+        const wl = new T.Mesh(boxG(12, 1.8, 0.3), mat(0xcdbb96)); wl.position.set(px + 6, 1.15, pz + 12.2); scene.add(wl);
+        bl.cols.push({ x0: px, x1: px + 9, z0: pz, z1: pz + 8 });
+        trees.push([px + 10.5, 0.25, pz + 4, 0, sRnd(0.8, 1.1)]);
+      }
+    } else if (!downtown && sr() < 0.7) {
+      /* sovet davri mikrorayoni: uzun 5-9 qavatli binolar va hovli */
+      const h5 = sr() < 0.5 ? sRnd(15, 17) : sRnd(26, 30), ci2 = (sr() * 7) | 0;
+      building(x0 + 3, z0 + 4, S - 6, 12, h5, ci2, bl);
+      building(x0 + 3, z0 + S - 16, S - 6, 12, h5 + (sr() < 0.5 ? 0 : 6), (ci2 + 2) % 7, bl);
+      for (let k = 0; k < 7; k++) trees.push([x0 + sRnd(4, S - 4), 0.25, z0 + sRnd(19, S - 20), 0, sRnd(0.9, 1.3)]);
     } else {
       const hmin = downtown ? 18 : 8, hmax = downtown ? 56 : 30;
       if (sr() < 0.22) building(x0 + 3, z0 + 3, S - 6, S - 6, sRnd(hmin, hmax), ci, bl);
@@ -1697,8 +1748,10 @@ function updateAI(v, dt) {
     const L = 7 + Math.abs(v.speed) * 0.25;
     steerToward(v, p0x + DX[v.d] * (t + L), p0z + DZ[v.d] * (t + L), dt, 2.8);
     if (!chasing) {
-      const st = lightState(v.d & 1), ds = ahead - 10;
-      if (st !== 0 && ds > -1 && ds < 32 && !(st === 1 && ds < v.speed * 0.6)) vt = Math.min(vt, Math.max(0, ds) * 1.1);
+      if (hasLight(v.ni, v.nj)) {
+        const st = lightState(v.d & 1), ds = ahead - 10;
+        if (st !== 0 && ds > -1 && ds < 32 && !(st === 1 && ds < v.speed * 0.6)) vt = Math.min(vt, Math.max(0, ds) * 1.1);
+      } else if (ahead > -3 && ahead < 26) vt = Math.min(vt, 8);
     }
   }
   fx = Math.sin(v.h); fz = Math.cos(v.h);
@@ -2121,7 +2174,7 @@ let wasInside = false, speedViol = 0;
 function rules(dt) {
   if (pl.foot || !cur) { wasInside = false; speedViol = 0; return; }
   const ix = Math.round(pl.x / P), iz = Math.round(pl.z / P), inside = Math.abs(pl.x - ix * P) < 8 && Math.abs(pl.z - iz * P) < 8;
-  if (inside && !wasInside && Math.abs(cur.speed) > 4) {
+  if (inside && !wasInside && Math.abs(cur.speed) > 4 && hasLight(ix, iz)) {
     const axis = Math.abs(Math.sin(cur.h)) > Math.abs(Math.cos(cur.h)) ? 0 : 1;
     if (lightState(axis) === 2) {
       if (policeNear(70)) { setWanted(Math.max(wanted, 1)); say("Qizil chiroqdan o'tdingiz. Politsiya ko'rdi", 'bad'); }
