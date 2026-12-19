@@ -1425,7 +1425,7 @@ const GLBX = {
     cl: { p: [-3.05, 2.38, 0.82], w: 0.78, h: 0.29 }
   }
 };
-const GLBMAT = {}, glbPaintCache = {};
+const GLBSTAT = {}, GLBMAT = {}, glbPaintCache = {};
 function glbComponents(g) {
   const pos = g.attributes.position, idx = g.index ? g.index.array : null; if (!idx) return null;
   const key = new Map(), id = new Int32Array(pos.count);
@@ -1503,18 +1503,16 @@ function glbPaint(src, color) {
 }
 function loadModels() {
   return new Promise(res => {
-    if (!T.GLTFLoader) return res();
+    if (!T.GLTFLoader) { Object.keys(MODELS).forEach(k => { GLBSTAT[k] = 'GLTFLoader yuklanmadi (internet)'; }); return res(); }
     const ld = new T.GLTFLoader(), ids = Object.keys(MODELS); let left = ids.length, done = false;
     const fin = () => { if (!done) { done = true; res(); } }, one = () => { bootP(0.1 + 0.55 * (ids.length - Math.max(left - 1, 0)) / ids.length); if (--left <= 0) fin(); };
     setTimeout(fin, 14000);
     ids.forEach(id => {
       try {
-        ld.load('models/' + id + '.glb', gltf => {
-          try {
-            GLBS[id] = processGLB(id, gltf);
-          } catch (e) {}
-          one();
-        }, undefined, one);
+        fetch('models/' + id + '.glb', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' (models/' + id + '.glb topilmadi)'); return r.arrayBuffer(); })
+          .then(buf => new Promise((ok, bad) => ld.parse(buf, 'models/', ok, bad)))
+          .then(gltf => { GLBS[id] = processGLB(id, gltf); GLBSTAT[id] = 'ok'; one(); })
+          .catch(e => { GLBSTAT[id] = 'xato: ' + ((e && (e.message || e.type)) || e); one(); });
       } catch (e) { one(); }
     });
   });
@@ -2534,7 +2532,7 @@ function vCar(id) {
   V.car = makeCar(id, col, false, true); V.scene.add(V.car);
   V.td = M.L * (V.view >= 0 ? VIEWS[V.view][3] : 1.55); V.dist = V.td;
   const own = OWN.includes(id);
-  $('vInfo').innerHTML = '<b>' + c.name + '</b><span>' + c.note + '</span>' + (V.car && V.car.userData.glb ? '<small>3D model: own.guest (Sketchfab), CC BY 4.0</small>' : '') + '<small>Uzunlik ' + M.L.toFixed(2) + ' m · En ' + M.W.toFixed(2) + ' m (taxminiy)</small><small>' + (own ? 'Garajingizda' : fmt(c.price) + " so'm") + '</small>';
+  $('vInfo').innerHTML = '<b>' + c.name + '</b><span>' + c.note + '</span>' + (V.car && V.car.userData.glb ? '<small>3D model: own.guest (Sketchfab), CC BY 4.0</small>' : (id === 'damas' ? '<small>Haqiqiy model: ' + (GLBSTAT.damas || 'hali yuklanmagan') + '</small>' : '')) + '<small>Uzunlik ' + M.L.toFixed(2) + ' m · En ' + M.W.toFixed(2) + ' m (taxminiy)</small><small>' + (own ? 'Garajingizda' : fmt(c.price) + " so'm") + '</small>';
   document.querySelectorAll('#vCars button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
 }
 function openViewer(c) { V.id = c.id; V.col = c === carDef ? PROF.col : 0; V.auto = true; V.view = -1; openSub('viewer'); }
