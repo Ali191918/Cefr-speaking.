@@ -1488,7 +1488,7 @@ function processGLB(id, gltf) {
     if (comps && comps.length > 1 && comps[0].length > 3000) {
       const cc = P(X.swc), axis = D(X.swn).negate();
       const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), axis), qi = q.clone().invert();
-      const gA = sw.g.clone(); gA.setIndex(comps[0]); gA.translate(-cc.x, -cc.y, -cc.z); gA.applyQuaternion(qi);
+      const gA = sw.g.clone(); gA.setIndex(comps[0]); gA.translate(-cc.x, -cc.y, -cc.z); gA.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(qi));
       const rest = [].concat.apply([], comps.slice(1)), gB = sw.g.clone(); gB.setIndex(rest);
       addMesh(gB, sw.m);
       const p = new T.Group(), sp = new T.Group(); p.position.copy(cc); p.quaternion.copy(q); p.add(sp); p.userData = { swPiv: true }; wrapG.add(p); addMesh(gA, sw.m, sp); swDone = true;
