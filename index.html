@@ -268,6 +268,27 @@ h2{margin:20px 0 10px;font:700 11px var(--f-display);letter-spacing:.12em;text-t
 .vsw .swb{width:28px;height:28px;border-width:2px}
 .gcar{cursor:pointer}
 .v3d{align-self:flex-start;border:1.5px solid var(--tile);color:var(--tile);border-radius:999px;padding:6px 12px;font:700 11px var(--f-body);margin-top:4px}
+
+/* tugmalar: ikonkali, piyoda rejimi */
+.ctl.sm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:54px;height:54px;border-radius:16px;padding:4px 2px 3px;font-size:7px;letter-spacing:.05em}
+.ctl.sm.act{width:60px;border-color:var(--saffron);color:var(--saffron)}
+.ctl.sm svg{width:23px;height:23px;flex:none}
+.ctl b{font:inherit}
+.ctl.lit{color:#ffe28a;border-color:#ffd04a;background:rgba(255,200,60,.2)}
+.ctl.brake,.ctl.gas{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ctl.brake svg,.ctl.gas svg{width:30px;height:30px}
+.ctl.gas{color:#bff5d6}.ctl.brake{color:#ffc3c6}
+.ctl.nitro span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8px}
+.ctl.nitro svg{width:24px;height:24px}
+.lb-foot,.ic-foot{display:none}
+.onfoot .lb-foot{display:inline}.onfoot .ic-foot{display:block}
+.onfoot .lb-car,.onfoot .ic-car{display:none}
+.onfoot #steerBtns,.onfoot #wheel,.onfoot .pedals,.onfoot #bC,.onfoot #bLi,.onfoot #bHorn{display:none!important}
+#joy{display:none;pointer-events:auto;touch-action:none;position:relative;width:150px;height:150px;border-radius:50%;border:2px solid rgba(239,227,200,.4);background:radial-gradient(circle,rgba(10,20,38,.35) 0,rgba(10,20,38,.62) 100%);backdrop-filter:blur(4px)}
+.onfoot #joy{display:block}
+#joy i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(239,227,200,.82);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#look{display:none;position:absolute;z-index:2;right:0;top:56px;bottom:0;width:56%;touch-action:none}
+.onfoot #look{display:block}
 </style>
 
 </head>
@@ -297,6 +318,7 @@ h2{margin:20px 0 10px;font:700 11px var(--f-display);letter-spacing:.12em;text-t
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="banner" hidden><div><b id="bnTitle"></b><span id="bnSub"></span></div></div>
 
+  <div id="look"></div>
   <div class="controls" id="controls" hidden>
     <div class="cl">
       <div class="pad" id="steerBtns">
@@ -310,19 +332,20 @@ h2{margin:20px 0 10px;font:700 11px var(--f-display);letter-spacing:.12em;text-t
       <div id="wheel" hidden aria-label="Rul">
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="rgba(10,20,38,.55)" stroke="#efe3c8" stroke-opacity=".75" stroke-width="7"/><circle cx="50" cy="50" r="10" fill="#efe3c8" fill-opacity=".85"/><path d="M50 50 L50 8 M50 50 L12 68 M50 50 L88 68" stroke="#efe3c8" stroke-opacity=".8" stroke-width="6" stroke-linecap="round"/><rect x="44" y="4" width="12" height="10" rx="3" fill="#f4b014"/></svg>
       </div>
+      <div id="joy" aria-label="Joystik"><i id="joyK"></i></div>
     </div>
     <div class="cr">
       <div class="smalls">
-        <button class="ctl sm act" id="bA" type="button">Mashina<br>kirish / chiqish</button>
-        <button class="ctl sm" id="bC" type="button">Kamera</button>
-        <button class="ctl sm" id="bLi" type="button">Chiroq</button>
-        <button class="ctl sm" id="bHorn" type="button">Signal</button>
-        <button class="ctl sm" id="bH" type="button" aria-label="Qo'l tormozi">Qo'l<br>tormozi</button>
+        <button class="ctl sm act" id="bA" type="button" aria-label="Mashinaga kirish yoki chiqish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-car"><path d="M10 3H5v18h5"/><path d="M9 12h11m0 0-4-4m4 4-4 4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-foot"><path d="M14 3h5v18h-5"/><path d="M3 12h11m0 0-4-4m4 4-4 4"/></svg><b class="lb-car">Chiqish</b><b class="lb-foot">Kirish</b></button>
+        <button class="ctl sm" id="bC" type="button" aria-label="Kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg><b>Kamera</b></button>
+        <button class="ctl sm" id="bLi" type="button" aria-label="Chiroq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M9 6c5 0 7 3 7 6s-2 6-7 6c-2 0-3-3-3-6s1-6 3-6z"/><path d="M19 8h3M19 12h3M19 16h3"/></svg><b>Chiroq</b></button>
+        <button class="ctl sm" id="bHorn" type="button" aria-label="Signal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg><b>Signal</b></button>
+        <button class="ctl sm" id="bH" type="button" aria-label="Qo'l tormozi yoki yugurish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-car"><circle cx="12" cy="12" r="6.5"/><path d="M10 15.5V8.5h2.2a1.9 1.9 0 0 1 0 3.8H10"/><path d="M4.6 7.2a9 9 0 0 0 0 9.6M19.4 7.2a9 9 0 0 1 0 9.6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-foot"><circle cx="14.5" cy="4.5" r="1.8"/><path d="m8 20 3-5 3 2.2V21M11 15l-.8-4.2 4.3-2 2.5 3H20M10.2 10.8 6.5 12"/></svg><b class="lb-car">Drift</b><b class="lb-foot">Yugur</b></button>
       </div>
-      <div class="pad">
-        <button class="ctl nitro" id="bN" type="button" aria-label="Nitro"><i id="nitroFill"></i><span>Nitro</span></button>
-        <button class="ctl brake" id="bB" type="button" aria-label="Tormoz">Tormoz</button>
-        <button class="ctl gas" id="bG" type="button" aria-label="Gaz">Gaz</button>
+      <div class="pad pedals">
+        <button class="ctl nitro" id="bN" type="button" aria-label="Nitro"><i id="nitroFill"></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 2.5c.8 4 5.2 6 5.2 11a5.2 5.2 0 0 1-10.4 0c0-2 .9-3.3 2.2-4.4.1 2 .9 3 2 3.3-.5-4 .2-6.4 1-9.9z"/></svg><b>Nitro</b></span></button>
+        <button class="ctl brake" id="bB" type="button" aria-label="Tormoz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="4.5" y="8" width="15" height="9" rx="3"/><path d="M8.5 12.5h7"/></svg><b>Tormoz</b></button>
+        <button class="ctl gas" id="bG" type="button" aria-label="Gaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="8" y="3" width="8" height="18" rx="3"/><path d="M10.5 8h3M10.5 12h3M10.5 16h3"/></svg><b>Gaz</b></button>
       </div>
     </div>
   </div>
@@ -879,9 +902,29 @@ function buildCity() {
     poles.push([cx - 9.5, 2.6, cz - 9.5]); hz.push([cx - 9.5, 5.4, cz - 9.5]);
     poles.push([cx + 9.5, 2.6, cz + 9.5]); hz.push([cx + 9.5, 5.4, cz + 9.5]);
   }
-  inst(new T.BoxGeometry(0.28, 5.2, 0.28), mat(0x39404a), poles);
-  inst(new T.BoxGeometry(0.9, 0.9, 0.9), LX, hx);
-  inst(new T.BoxGeometry(0.9, 0.9, 0.9), LZ, hz);
+  inst(new T.BoxGeometry(0.3, 7, 0.3), mat(0x2b3037), poles.map(p => [p[0], 3.5, p[2]]));
+  // signal heads: black housing, white backplate, three round lamps, visors; faces the approaching traffic
+  const hh = [], hb = [], vis = [];
+  const lampL = { x: [[], [], []], z: [[], [], []] };
+  const addHead = (p, axis, face) => {
+    const ry = axis === 'x' ? 0 : Math.PI / 2, fx = axis === 'x' ? face : 0, fz = axis === 'x' ? 0 : face, y0 = 5.0;
+    hh.push([p[0], y0, p[2], ry, 1, 1, 1]);
+    hb.push([p[0] - fx * 0.3, y0, p[2] - fz * 0.3, ry, 1, 1, 1]);
+    [[1.05, 2], [0, 1], [-1.05, 0]].forEach(([dy, st]) => {
+      lampL[axis][st].push([p[0] + fx * 0.34, y0 + dy, p[2] + fz * 0.34, ry, 1, 1, 1]);
+      vis.push([p[0] + fx * 0.37, y0 + dy + 0.3, p[2] + fz * 0.37, ry, 1, 1, 1]);
+    });
+  };
+  for (const [i, j] of inter) {
+    const cx = i * P, cz = j * P;
+    addHead([cx - 9.5, 0, cz + 9.5], 'x', -1); addHead([cx + 9.5, 0, cz - 9.5], 'x', 1);
+    addHead([cx - 9.5, 0, cz - 9.5], 'z', -1); addHead([cx + 9.5, 0, cz + 9.5], 'z', 1);
+  }
+  inst(new T.BoxGeometry(0.62, 3.5, 1.1), mat(0x14171b), hh);
+  inst(new T.BoxGeometry(0.06, 3.9, 1.55), mat(0xf1f1ec), hb);
+  inst(new T.BoxGeometry(0.36, 0.07, 1.0), mat(0x14171b), vis);
+  const lampG = new T.CylinderGeometry(0.44, 0.44, 0.12, 16); lampG.rotateZ(Math.PI / 2);
+  ['x', 'z'].forEach(ax => [0, 1, 2].forEach(st => inst(lampG, TLM[ax][st], lampL[ax][st])));
 
   // blocks
   const trees = [];
@@ -951,7 +994,12 @@ function lightState(axis) {
   return c < 10 ? 2 : c < 18 ? 0 : c < 19.5 ? 1 : 2;
 }
 const LC = [0x33dd77, 0xffc533, 0xff4040];
-function updateLights() { LX.color.setHex(LC[lightState(0)]).multiplyScalar(4); LZ.color.setHex(LC[lightState(1)]).multiplyScalar(4); }
+/* TLM[axis][state]: state 0 = yashil, 1 = sariq, 2 = qizil; yoniq chiroq juda yorqin (bloom), o'chiq chiroq xira */
+const TLM = { x: [0, 1, 2].map(i => new T.MeshBasicMaterial({ color: LC[i] })), z: [0, 1, 2].map(i => new T.MeshBasicMaterial({ color: LC[i] })) };
+const TLDIM = [0x0b2a14, 0x2d2508, 0x2d0b0b];
+function updateLights() {
+  [['x', 0], ['z', 1]].forEach(([ax, a]) => { const st = lightState(a); for (let i = 0; i < 3; i++) { if (i === st) TLM[ax][i].color.setHex(LC[i]).multiplyScalar(i === 1 ? 7 : 8); else TLM[ax][i].color.setHex(TLDIM[i]); } });
+}
 
 /* ---------- vehicles ---------- */
 /* ---------- vehicle models: real side profiles, extruded and bevelled ---------- */
@@ -1390,12 +1438,16 @@ function syncCockpit(want) {
   if (cpV && cpV !== target) { setCockpit(cpV, false); cpV = null; }
   if (target && cpV !== target) { if (ensureInterior(target)) { setCockpit(target, true); cpV = target; } }
 }
+let cpYaw = 0;
 function cockpitCam(sx, sy, dt) {
   const v = cur; if (!v || !cpV) return false;
   const ud = v.g.userData, it = ud.int; if (!it) return false;
   const I = it.I, h = pl.h, fx = Math.sin(h), fz = Math.cos(h), lx = Math.cos(h), lz = -Math.sin(h);
-  const ex = pl.x + lx * I.eye[0] + fx * I.eye[2], ez = pl.z + lz * I.eye[0] + fz * I.eye[2], yaw = h - steerVal * 0.1;
-  camera.position.set(ex + sx * 0.3, I.eye[1] + sy * 0.3, ez);
+  const ex = pl.x + lx * I.eye[0] + fx * I.eye[2], ez = pl.z + lz * I.eye[0] + fz * I.eye[2]; let yaw;
+  /* salon kamerasi: burilish silliq ergashadi (boshni ogʻritadigan qimirlashsiz), titrash deyarli yoʻq */
+  if (Math.abs(wrap(h - cpYaw)) > 1.2) cpYaw = h; else cpYaw += wrap(h - cpYaw) * Math.min(1, 4.5 * dt);
+  yaw = cpYaw;
+  camera.position.set(ex + sx * 0.05, I.eye[1] + sy * 0.05, ez);
   camera.lookAt(ex + Math.sin(yaw) * 10, I.eye[1] - 0.12, ez + Math.cos(yaw) * 10);
   wheelAng += (steerVal * Math.PI * 1.1 - wheelAng) * Math.min(1, 14 * dt);
   it.wheel.rotation.z = wheelAng; it.hb.rotation.x = inp.H ? -0.6 : 0;
@@ -1692,6 +1744,7 @@ let money = 0, wanted = 0, evadeT = 0, bustT = 0, hitT = -9;
 let mode = 'menu', time = 0, camYaw = 0, deadT = 0;
 const inp = { L: false, R: false, G: false, B: false, H: false, N: false };
 let steerMode = clamp(store.get('tt3-sm', 0) | 0, 0, 2), steerVal = 0, wheelDeg = 0, wheelHeld = false, wheelVal = 0, tiltVal = 0, tiltZero = null, tiltInv = store.get('tt3-ti', 0) ? 1 : 0;
+let joyX = 0, joyY = 0, joyOn = false, lookPitch = 0.1, footCls = false;
 let nitro = 100, camMode = 0, lightsPref = true;
 let actPress = false;
 
@@ -1870,9 +1923,16 @@ function tryAction() {
 function updatePlayer(dt) {
   if (actPress) { actPress = false; tryAction(); }
   if (pl.foot) {
-    const turn = (inp.R ? 1 : 0) - (inp.L ? 1 : 0); pl.h -= turn * 2.4 * dt;
-    const mv = (inp.G ? 1 : 0) - (inp.B ? 1 : 0), sp = inp.H ? 8 : 5;
-    pl.x += Math.sin(pl.h) * mv * sp * dt; pl.z += Math.cos(pl.h) * mv * sp * dt;
+    const kT = (inp.R ? 1 : 0) - (inp.L ? 1 : 0), kM = (inp.G ? 1 : 0) - (inp.B ? 1 : 0);
+    if (!joyOn && kT) camYaw -= kT * 2.4 * dt;
+    let jx = joyOn ? joyX : 0, jy = joyOn ? joyY : kM;
+    const jl = Math.hypot(jx, jy); if (jl > 1) { jx /= jl; jy /= jl; }
+    const mv = Math.min(1, Math.hypot(jx, jy)), sp = inp.H ? 8 : 5 * (0.45 + 0.55 * mv);
+    const cfx = Math.sin(camYaw), cfz = Math.cos(camYaw), crx = -cfz, crz = cfx;
+    const dx = cfx * jy + crx * jx, dz = cfz * jy + crz * jx;
+    if (mv > 0.08) { const th = Math.atan2(dx, dz); pl.h += wrap(th - pl.h) * Math.min(1, 12 * dt); }
+    const mvv = mv > 0.08 ? mv : 0;
+    if (mvv) { pl.x += dx / mv * sp * dt; pl.z += dz / mv * sp * dt; }
     const ps = pushStatic(pl.x, pl.z, 0.5); if (ps) { pl.x += ps.x; pl.z += ps.z; }
     for (const v of vehs) {
       const dx = pl.x - v.x, dz = pl.z - v.z, fx = Math.sin(v.h), fz = Math.cos(v.h);
@@ -1883,8 +1943,8 @@ function updatePlayer(dt) {
       }
     }
     pl.x = clamp(pl.x, -10, SIZE + 10); pl.z = clamp(pl.z, -10, SIZE + 10);
-    pl.speed = Math.abs(mv) * sp; pl.vx = Math.sin(pl.h) * mv * sp; pl.vz = Math.cos(pl.h) * mv * sp;
-    pl.walkT += dt * pl.speed * 1.6; const sw = Math.sin(pl.walkT) * 0.6 * (mv ? 1 : 0);
+    const mspd = mvv ? sp : 0; pl.speed = mspd; pl.vx = Math.sin(pl.h) * mspd; pl.vz = Math.cos(pl.h) * mspd;
+    pl.walkT += dt * pl.speed * 1.6; const sw = Math.sin(pl.walkT) * 0.6 * (mvv ? 1 : 0);
     swing(hero, sw);
     hero.position.set(pl.x, 0.25, pl.z); hero.rotation.y = pl.h;
     return;
@@ -2018,7 +2078,7 @@ function honk() {
     o1.connect(g); o2.connect(g); g.connect(actx.destination); o1.start(t); o2.start(t); o1.stop(t + 0.4); o2.stop(t + 0.4);
   } catch (_) {}
 }
-function toggleLights() { lightsPref = !lightsPref; if (cur) lightsOn(cur, lightsPref); say('Chiroq: ' + (lightsPref ? 'yoqilgan' : "o'chirilgan"), 'info'); }
+function toggleLights() { lightsPref = !lightsPref; $('bLi').classList.toggle('lit', lightsPref); if (cur) lightsOn(cur, lightsPref); say('Chiroq: ' + (lightsPref ? 'yoqilgan' : "o'chirilgan"), 'info'); }
 function cycleCamera() { camMode = (camMode + 1) % 4; say('Kamera: ' + ['orqadan', 'kapot', 'uzoqdan', 'salon (ichkaridan)'][camMode], 'info'); }
 const SM_NAMES = ['Tugmalar', "Rul g'ildiragi", 'Qiyalash (telefon)'];
 function applySteerUI() {
@@ -2080,8 +2140,8 @@ function updateCamera(dt) {
   const hood = !f && camMode === 1, far = !f && camMode === 2, cockpit = !f && camMode === 3 && !!cur, nitOn = !!(cur && cur.nit);
   syncCockpit(cockpit);
   const nr = cockpit && cpV ? 0.1 : 0.5; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); }
-  camYaw += wrap(pl.h - camYaw) * Math.min(1, (f ? 6 : hood ? 14 : 3.2) * dt);
-  const sp = Math.min(Math.abs(pl.speed), 40), dist = f ? 5.5 : (far ? 15.5 + sp * 0.1 : 9.2 + sp * 0.07), hgt = f ? 2.8 : far ? 7.2 : 4.3;
+  if (!f) camYaw += wrap(pl.h - camYaw) * Math.min(1, (hood ? 14 : 3.2) * dt);
+  const sp = Math.min(Math.abs(pl.speed), 40), dist = f ? 5.5 : (far ? 15.5 + sp * 0.1 : 9.2 + sp * 0.07), hgt = f ? 2.0 + lookPitch * 7 : far ? 7.2 : 4.3;
   let sx = 0, sy = 0;
   if (shakeT > 0) { shakeT -= dt; sx = (Math.random() - 0.5) * 0.5; sy = (Math.random() - 0.5) * 0.4; }
   else if (nitOn) { sx = (Math.random() - 0.5) * 0.12; sy = (Math.random() - 0.5) * 0.1; }
@@ -2101,6 +2161,7 @@ function update(dt) {
   time += dt; gtime += dt; updateLights();
   if (mode === 'play') {
     updateSteerUI(dt);
+    if (footCls !== pl.foot) { footCls = pl.foot; document.body.classList.toggle('onfoot', footCls); if (!footCls) { joyOn = false; } }
     ST.time += dt; saveT -= dt; if (saveT <= 0) { saveT = 10; saveAll(); }
     updatePlayer(dt);
     for (const v of vehs) if (v !== cur && v.ai !== 'parked') updateAI(v, dt);
@@ -2154,7 +2215,7 @@ function busted() {
   }, 3500);
 }
 
-function releaseKeys() { inp.L = inp.R = inp.G = inp.B = inp.H = inp.N = false; wheelHeld = false; document.querySelectorAll('.ctl.on').forEach(b => b.classList.remove('on')); }
+function releaseKeys() { inp.L = inp.R = inp.G = inp.B = inp.H = inp.N = false; wheelHeld = false; joyOn = false; joyX = joyY = 0; document.querySelectorAll('.ctl.on').forEach(b => b.classList.remove('on')); }
 let viewerOpen = false;
 let last = 0, fpsAcc = 0, fpsN = 0, fpsWarm = 0, fpsShow = 0, fpsFrames = 0, lastMode = '';
 function frame(ts) {
@@ -2426,6 +2487,22 @@ function bind(btn, key) {
 }
 bind($('bL'), 'L'); bind($('bR'), 'R'); bind($('bG'), 'G'); bind($('bB'), 'B'); bind($('bH'), 'H'); bind($('bN'), 'N');
 function tap(id, fn) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); fn(); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => b.classList.remove('on'))); b.addEventListener('contextmenu', e => e.preventDefault()); }
+/* joystik (piyoda) va ekranni surib atrofga qarash */
+{
+  const joy = $('joy'), knob = $('joyK'), look = $('look'); let jid = null, lid = null, lx = 0, ly = 0;
+  const jset = e => { const r = joy.getBoundingClientRect(), R = r.width / 2 - 8; let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const l = Math.hypot(dx, dy); if (l > R) { dx = dx / l * R; dy = dy / l * R; } knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; joyX = dx / R; joyY = -dy / R; joyOn = true; };
+  const jend = () => { jid = null; joyOn = false; joyX = joyY = 0; knob.style.transform = ''; };
+  joy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch (_) {} jset(e); });
+  joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jset(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => joy.addEventListener(ev, e => { if (e.pointerId === jid) jend(); }));
+  joy.addEventListener('contextmenu', e => e.preventDefault());
+  look.addEventListener('pointerdown', e => { e.preventDefault(); lid = e.pointerId; lx = e.clientX; ly = e.clientY; try { look.setPointerCapture(lid); } catch (_) {} });
+  look.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; camYaw -= (e.clientX - lx) * 0.006; lookPitch = clamp(lookPitch + (e.clientY - ly) * 0.003, -0.12, 0.55); lx = e.clientX; ly = e.clientY; });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => look.addEventListener(ev, e => { if (e.pointerId === lid) lid = null; }));
+  look.addEventListener('contextmenu', e => e.preventDefault());
+}
+$('bLi').classList.toggle('lit', lightsPref);
+
 tap('bC', cycleCamera); tap('bLi', toggleLights); tap('bHorn', honk);
 {
   const wh = $('wheel'); let wA = 0, wB = 0;
