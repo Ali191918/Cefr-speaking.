@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1930">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toshkent 3D">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Toshkent ko'chalari: ochiq dunyo 3D haydash o'yini.">
 <title>Toshkent ko'chalari 3D</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@500;700&display=swap">
@@ -135,7 +143,112 @@ h2{margin:20px 0 10px;font:700 11px var(--f-display);letter-spacing:.12em;text-t
 #wheel svg{width:100%;height:100%;display:block}
 #rotate{display:none;position:absolute;inset:0;z-index:30;background:var(--ink);place-items:center;text-align:center;padding:24px;font:700 15px/1.5 var(--f-display)}
 #rotate svg{display:block;margin:0 auto 14px}
-@media (orientation:portrait){#rotate{display:grid}}
+@media (orientation:portrait){#app.ingame #rotate{display:grid}}
+
+/* ===== pro menu system ===== */
+#toast{z-index:25}
+#fps{font:700 10px var(--f-display);background:rgba(10,18,34,.7);padding:4px 8px;border-radius:8px}
+#menu .menu-in{max-width:780px}
+.mwrap{display:flex;flex-wrap:wrap;gap:20px 34px;align-items:center}
+.mleft{flex:1 1 280px;min-width:0}
+.mnav{flex:1 1 260px;display:grid;gap:9px;min-width:0}
+.mbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid rgba(239,227,200,.18);background:rgba(10,22,44,.62);border-radius:14px;padding:14px 16px;font:700 13px var(--f-display);text-align:left;color:var(--sand)}
+.mbtn small{font:600 11px var(--f-body);opacity:.75;text-align:right}
+.mbtn.main{background:var(--saffron);border-color:var(--saffron);color:#2a1d00;font-size:15px;padding:18px 16px}
+.mbtn:active{transform:scale(.98)}
+.profile{display:flex;align-items:center;gap:10px;margin:16px 0 0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--tile);color:#04222a;display:grid;place-items:center;font:700 18px var(--f-display);flex:none}
+.profile b{display:block;font-size:15px}
+.profile small{opacity:.7;font-size:12px}
+.foot{padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;font-size:11px;opacity:.5}
+
+.sub{z-index:8;background:var(--ink);padding:0}
+.sh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(var(--ink) 82%,rgba(13,25,48,0))}
+.sh h3{margin:0;flex:1;font:700 16px var(--f-display)}
+.back{border:1.5px solid rgba(239,227,200,.3);background:transparent;border-radius:12px;padding:9px 14px;font:700 12px var(--f-display);color:var(--sand)}
+.cash{font:700 13px var(--f-display);color:var(--cash)}
+.sbody{width:100%;max-width:660px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-right,0px)) 34px max(16px,env(safe-area-inset-left,0px))}
+.tabs{display:flex;gap:6px;padding:0 max(16px,env(safe-area-inset-left,0px)) 8px;overflow-x:auto;max-width:660px;margin:0 auto;width:100%;flex:none}
+.tab{flex:none;border:0;border-radius:999px;padding:9px 15px;background:rgba(239,227,200,.08);font:700 11px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--sand)}
+.tab.on{background:var(--tile);color:#04222a}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid rgba(239,227,200,.08)}
+.srow .lb{flex:1 1 150px;min-width:0}
+.srow .lb b{display:block;font-size:14px}
+.srow .lb small{display:block;font-size:11.5px;opacity:.65;margin-top:2px;line-height:1.35}
+.seg{display:flex;background:rgba(239,227,200,.08);border-radius:12px;padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;border-radius:9px;padding:9px 12px;font:700 12px var(--f-body);color:var(--sand);opacity:.75}
+.seg button.on{background:var(--tile);color:#04222a;opacity:1}
+.rng{display:flex;align-items:center;gap:10px;flex:none;width:min(230px,100%)}
+.rng input{flex:1;min-width:0;accent-color:var(--tile);height:28px}
+.rng output{width:42px;text-align:right;font:700 12px var(--f-display);font-variant-numeric:tabular-nums}
+.tog{position:relative;flex:none;width:50px;height:30px;border-radius:999px;border:0;background:rgba(239,227,200,.18);transition:background .15s;padding:0}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog.on{background:var(--tile)}
+.tog.on::after{transform:translateX(20px)}
+.abtn{flex:none;border:1.5px solid rgba(239,227,200,.3);background:transparent;border-radius:12px;padding:10px 15px;font:700 12px var(--f-body);color:var(--sand)}
+.abtn.danger{border-color:var(--red);color:#ff8a8e}
+.inp{width:100%;font:inherit;padding:13px;border-radius:12px;border:1.5px solid rgba(239,227,200,.3);background:rgba(10,22,44,.7);color:var(--sand);-webkit-user-select:text;user-select:text}
+.srow .inp{width:200px;max-width:100%}
+.fl{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--tile);margin-top:6px}
+
+.gcar{flex-direction:column;align-items:stretch;gap:6px}
+.gcar .gt{display:flex;align-items:center;gap:10px}
+.gcar .tag{margin-left:auto;font:700 10.5px var(--f-body);font-style:normal;color:var(--cash);text-align:right}
+.gcar.lock{opacity:.85}
+.gcar.lock .tag{color:var(--saffron)}
+.sbars{display:grid;gap:5px;margin-top:4px}
+.sbar{display:flex;align-items:center;gap:8px;font-size:10.5px}
+.sbar>span{width:62px;opacity:.7}
+.sbar i{flex:1;height:5px;border-radius:3px;background:rgba(239,227,200,.12);overflow:hidden}
+.sbar b{display:block;height:100%;background:var(--tile)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swb{width:40px;height:40px;border-radius:50%;border:3px solid rgba(239,227,200,.25);padding:0}
+.swb.on{border-color:#fff;box-shadow:0 0 0 2px var(--tile)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
+.tile{background:rgba(10,22,44,.62);border:1.5px solid rgba(239,227,200,.12);border-radius:14px;padding:12px}
+.tile b{display:block;font:700 17px var(--f-display);color:var(--saffron);margin-bottom:3px}
+.tile span{font-size:11.5px;opacity:.7}
+.ach{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(239,227,200,.08);opacity:.5}
+.ach.ok{opacity:1}
+.ach .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(239,227,200,.12);font-size:15px;flex:none}
+.ach.ok .ic{background:var(--saffron);color:#2a1d00}
+.ach b{display:block;font-size:13.5px}
+.ach small{font-size:11.5px;opacity:.75}
+.keys{width:100%;border-collapse:collapse;font-size:13px}
+.keys td{padding:7px 4px;border-bottom:1px solid rgba(239,227,200,.08)}
+.keys td:first-child{font:700 11px var(--f-display);color:var(--saffron);white-space:nowrap;padding-right:14px}
+
+#welcome,#confirm{z-index:12}
+#wSteer{grid-template-columns:repeat(3,1fr)}
+#wQ{align-self:flex-start}
+#pStat{margin:0;font-size:13px;opacity:.75}
+
+#boot{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .4s;
+  background-color:var(--ink);background-image:radial-gradient(120% 60% at 50% 0%,rgba(244,176,20,.18),transparent 60%)}
+#boot.out{opacity:0;pointer-events:none}
+#boot h1{margin:0;font-size:clamp(24px,6vw,36px)}
+.pbar{width:min(320px,70vw);height:6px;border-radius:3px;background:rgba(239,227,200,.14);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--saffron);transition:width .25s}
+#bootTip{max-width:40ch;font-size:13px;line-height:1.5;opacity:.8;min-height:40px}
+#controls{--cs:1}
+.cl{transform:scale(var(--cs));transform-origin:left bottom}
+.cr{transform:scale(var(--cs));transform-origin:right bottom}
+.modal{justify-content:flex-start}
+.modal .modal-in{margin:auto}
+#welcome{background:rgba(8,15,28,.98)}
+#confirm{background:rgba(8,15,28,.94)}
+#welcome .btns{position:sticky;bottom:0;padding:12px 0 6px;margin-top:0;background:linear-gradient(rgba(8,15,28,0),#08101c 30%)}
+
+.mbtn.inst{background:linear-gradient(135deg,#1bb2c6,#1d86b8);border-color:#1bb2c6;color:#04222a;font-size:15px;padding:16px;animation:pulse 2.2s ease-in-out infinite}
+.mbtn.inst .ic{display:flex;align-items:center;gap:10px}
+.mbtn.inst small{color:#04222a;opacity:.8}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(27,178,198,.25)}}
+.logo{width:84px;height:84px;display:block;margin:0 0 12px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+#boot .logo{width:110px;height:110px;margin:0}
+#install{z-index:12}
+#install ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.45}
+#install ol b{color:var(--saffron)}
 </style>
 
 </head>
@@ -147,6 +260,7 @@ h2{margin:20px 0 10px;font:700 11px var(--f-display);letter-spacing:.12em;text-t
     <div class="tl">
       <canvas id="mini" width="232" height="232"></canvas>
       <div id="street">Toshkent</div>
+      <div id="fps" hidden>60 FPS</div>
     </div>
     <div class="tr">
       <div id="money">0<small>so'm</small></div>
@@ -196,40 +310,194 @@ h2{margin:20px 0 10px;font:700 11px var(--f-display);letter-spacing:.12em;text-t
 
   <section id="menu" class="screen">
     <div class="menu-in">
-      <p class="kicker">Ochiq dunyo</p>
-      <h1>Toshkent ko'chalari</h1>
-      <p class="lead">Katta shaharda erkin haydang. Taksi buyurtmalarini bajarib pul toping. Qoidani buzsangiz va politsiya ko'rsa, sizni quvishadi.</p>
-      <h2>Avtomobil</h2>
-      <div class="cards" id="cars"></div>
-      <h2>Boshqaruv</h2>
-      <div class="cards" id="steerCards"></div>
-      <h2>Qanday o'ynaladi</h2>
-      <ul class="tips">
-        <li><i style="background:#34c77b"></i><span>Yashil doira: yo'lovchini oling, keyin sariq doiraga eltib bering. Pul shu yerdan tushadi.</span></li>
-        <li><i style="background:#f4b014"></i><span>Piyodani urish, politsiyaga urilish yoki mashina o'g'irlash qidiruv yulduzini oshiradi.</span></li>
-        <li><i style="background:#ff4d52"></i><span>Politsiya yaqinida to'xtab qolsangiz, ushlanasiz va jarima to'laysiz. Ulardan 10 soniya yashirining.</span></li>
-        <li><i style="background:#1bb2c6"></i><span>Qizil chiroqda boshqa mashinalar to'xtaydi. Mashinadan chiqib yurish yoki boshqasini olish mumkin.</span></li>
-      </ul>
+      <div class="mwrap">
+        <div class="mleft">
+          <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><clipPath id="rcIM"><rect width="100%" height="100%" rx="112"/></clipPath><g clip-path="url(#rcIM)"><defs>
+  <linearGradient id="skyM" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#162f66"/><stop offset=".5" stop-color="#3d70b3"/><stop offset=".78" stop-color="#f0b98f"/><stop offset="1" stop-color="#f7cf9f"/>
+  </linearGradient>
+  <radialGradient id="sunM" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffd25a"/><stop offset=".72" stop-color="#f4b014"/><stop offset="1" stop-color="#f4b014" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="roadM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3550"/><stop offset="1" stop-color="#141b2e"/></linearGradient>
+</defs>
+<rect width="100%" height="100%" fill="url(#skyM)"/>
+<g fill="#fff" opacity=".8"><circle cx="96" cy="86" r="3"/><circle cx="400" cy="64" r="2.5"/><circle cx="352" cy="120" r="2"/><circle cx="150" cy="140" r="2"/><circle cx="440" cy="150" r="3"/></g>
+<circle cx="256" cy="300" r="140" fill="url(#sunM)"/>
+<g fill="#0d1930" opacity=".92">
+  <path d="M0 352h46v-34h40v22h36v-46h44v30h28v-18h160v22h30v-40h42v34h34v-18h46v110H0z"/>
+</g>
+<!-- Tashkent TV tower -->
+<g fill="#0d1930">
+  <rect x="253.5" y="58" width="5" height="116"/>
+  <path d="M228 176h56l-8 24h-40z"/>
+  <path d="M236 200h40l-6 10h-28z"/>
+  <path d="M247 210h18l8 190h-34z"/>
+</g>
+<g fill="#1bb2c6"><rect x="236" y="182" width="40" height="5" rx="2"/></g>
+<!-- road -->
+<path d="M214 392h84l190 120H24z" fill="url(#roadM)"/>
+<path d="M214 392h4l-190 120h-4zM298 392h-4l190 120h4z" fill="#efe3c8" opacity=".85"/>
+<g fill="#f4b014">
+  <path d="M253 398h6l2 14h-10z"/><path d="M251 424h10l3 22h-16z"/><path d="M247 462h18l6 34h-30z"/>
+</g>
+</g></svg></span>
+          <p class="kicker">Ochiq dunyo</p>
+          <h1>Toshkent ko'chalari</h1>
+          <p class="lead">Katta shaharda erkin haydang. Taksi buyurtmalarini bajarib pul toping, yangi mashinalar sotib oling.</p>
+          <div class="profile"><span class="av" id="pAv">H</span><span><b id="pName">Haydovchi</b><small id="pSub"></small></span></div>
+        </div>
+        <nav class="mnav">
+          <button class="mbtn inst" id="mInstall" type="button" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14"/></svg><span>O'rnatish</span></span><small>Ilova sifatida, oflayn ishlaydi</small></button>
+          <button class="mbtn main" id="mContinue" type="button"><span id="mContLbl">Davom etish</span><small id="mContSub"></small></button>
+          <button class="mbtn" id="mNew" type="button">Yangi o'yin</button>
+          <button class="mbtn" id="mGarage" type="button">Garaj</button>
+          <button class="mbtn" id="mSettings" type="button">Sozlamalar</button>
+          <button class="mbtn" id="mStats" type="button">Statistika va yutuqlar</button>
+          <button class="mbtn" id="mHelp" type="button">Qanday o'ynaladi</button>
+        </nav>
+      </div>
     </div>
-    <div class="dock">
-      <button class="btn main" id="go" type="button">O'yinni boshlash</button>
-    </div>
+    <div class="foot">Toshkent ko'chalari 3D · v1.1</div>
   </section>
 
   <section id="pause" class="screen modal" hidden>
     <div class="modal-in">
       <h3>Pauza</h3>
+      <p id="pStat"></p>
       <div class="btns">
         <button class="btn main" id="resume" type="button">Davom etish</button>
-        <button class="btn ghost" id="sound" type="button">Ovoz: yoqilgan</button>
-        <button class="btn ghost" id="quality" type="button">Grafika: Yuqori</button>
-        <button class="btn ghost" id="steerBtn" type="button">Rul: Tugmalar</button>
-        <button class="btn ghost" id="tiltBtn" type="button" hidden>Qiyalash yo'nalishi: Oddiy</button>
-        <button class="btn ghost" id="calBtn" type="button" hidden>Qiyalashni nolga keltirish</button>
-        <button class="btn ghost" id="toMenu" type="button">Menyuga qaytish</button>
+        <button class="btn ghost" id="pSettings" type="button">Sozlamalar</button>
+        <button class="btn ghost" id="pHelp" type="button">Qanday o'ynaladi</button>
+        <button class="btn ghost" id="toMenu" type="button">Bosh menyuga chiqish</button>
       </div>
     </div>
   </section>
+
+  <section id="garage" class="screen sub" hidden>
+    <header class="sh"><button class="back" data-back type="button">‹ Orqaga</button><h3>Garaj</h3><span class="cash" id="gCash"></span></header>
+    <div class="sbody">
+      <div class="cards" id="cars"></div>
+      <h2>Rang</h2>
+      <div class="swatches" id="colors"></div>
+    </div>
+  </section>
+
+  <section id="settings" class="screen sub" hidden>
+    <header class="sh"><button class="back" data-back type="button">‹ Orqaga</button><h3>Sozlamalar</h3></header>
+    <div class="tabs" id="tabs"></div>
+    <div class="sbody" id="setBody"></div>
+  </section>
+
+  <section id="stats" class="screen sub" hidden>
+    <header class="sh"><button class="back" data-back type="button">‹ Orqaga</button><h3>Statistika</h3></header>
+    <div class="sbody">
+      <div class="tiles" id="tiles"></div>
+      <h2>Yutuqlar</h2>
+      <div id="achs"></div>
+    </div>
+  </section>
+
+  <section id="help" class="screen sub" hidden>
+    <header class="sh"><button class="back" data-back type="button">‹ Orqaga</button><h3>Qanday o'ynaladi</h3></header>
+    <div class="sbody">
+      <h2>Maqsad</h2>
+      <ul class="tips">
+        <li><i style="background:#34c77b"></i><span>Yashil doira: yo'lovchini oling, keyin sariq doiraga eltib bering. Pul shu yerdan tushadi.</span></li>
+        <li><i style="background:#f4b014"></i><span>Pulga garajdan yangi mashina sotib oling.</span></li>
+        <li><i style="background:#ff4d52"></i><span>Piyodani urish, politsiyaga urilish, qizil chiroqdan o'tish yoki mashina o'g'irlash qidiruv yulduzini oshiradi.</span></li>
+        <li><i style="background:#1bb2c6"></i><span>Politsiya yaqinida sekin yursangiz ushlanasiz va jarima to'laysiz. Ulardan 10 soniya yashirinsangiz qidiruv pasayadi.</span></li>
+      </ul>
+      <h2>Telefon tugmalari</h2>
+      <ul class="tips">
+        <li><i style="background:#34c77b"></i><span>Gaz va Tormoz: o'ng pastda. Orqaga yurish uchun Tormozni to'xtagandan keyin ham ushlab turing.</span></li>
+        <li><i style="background:#f4b014"></i><span>Qo'l tormozi burilishda mashinani sirpantiradi (drift).</span></li>
+        <li><i style="background:#5ad1ff"></i><span>Nitro: tezlashtiradi, shkala tugagach to'ldirilguncha kuting.</span></li>
+        <li><i style="background:#efe3c8"></i><span>Mashina kirish / chiqish: yaqin mashinaga o'tirish yoki chiqish. Kamera, Chiroq va Signal tugmalari ham bor.</span></li>
+      </ul>
+      <h2>Klaviatura</h2>
+      <table class="keys">
+        <tr><td>W / ↑</td><td>Gaz</td></tr>
+        <tr><td>S / ↓</td><td>Tormoz va orqaga</td></tr>
+        <tr><td>A D / ← →</td><td>Burilish</td></tr>
+        <tr><td>Probel</td><td>Qo'l tormozi</td></tr>
+        <tr><td>N</td><td>Nitro</td></tr>
+        <tr><td>F / Enter</td><td>Mashinaga kirish / chiqish</td></tr>
+        <tr><td>C · L · H</td><td>Kamera · Chiroq · Signal</td></tr>
+        <tr><td>P / Esc</td><td>Pauza</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="welcome" class="screen modal" hidden>
+    <div class="modal-in">
+      <p class="kicker">Xush kelibsiz</p>
+      <h3>Keling, tanishamiz</h3>
+      <label class="fl" for="wName">Ismingiz</label>
+      <input id="wName" class="inp" maxlength="14" placeholder="Masalan: Jasur" autocomplete="off">
+      <div class="fl">Boshqaruv turi</div>
+      <div class="cards" id="wSteer"></div>
+      <div class="fl">Grafika sifati</div>
+      <div class="seg" id="wQ"></div>
+      <p class="lead">Bularni keyinroq Sozlamalardan o'zgartirish mumkin.</p>
+      <div class="btns"><button class="btn main" id="wGo" type="button">Boshlash</button></div>
+    </div>
+  </section>
+
+  <section id="confirm" class="screen modal" hidden>
+    <div class="modal-in">
+      <h3 id="cfT"></h3>
+      <p class="lead" id="cfD"></p>
+      <div class="btns">
+        <button class="btn main" id="cfOk" type="button"></button>
+        <button class="btn ghost" id="cfNo" type="button">Bekor qilish</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="screen modal" hidden>
+    <div class="modal-in">
+      <h3>Ilovani o'rnatish</h3>
+      <ol id="instSteps"></ol>
+      <div class="btns"><button class="btn main" id="instOk" type="button">Tushunarli</button></div>
+    </div>
+  </section>
+
+  <div id="boot">
+    <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><clipPath id="rcIB"><rect width="100%" height="100%" rx="112"/></clipPath><g clip-path="url(#rcIB)"><defs>
+  <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#162f66"/><stop offset=".5" stop-color="#3d70b3"/><stop offset=".78" stop-color="#f0b98f"/><stop offset="1" stop-color="#f7cf9f"/>
+  </linearGradient>
+  <radialGradient id="sunB" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffd25a"/><stop offset=".72" stop-color="#f4b014"/><stop offset="1" stop-color="#f4b014" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="roadB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3550"/><stop offset="1" stop-color="#141b2e"/></linearGradient>
+</defs>
+<rect width="100%" height="100%" fill="url(#skyB)"/>
+<g fill="#fff" opacity=".8"><circle cx="96" cy="86" r="3"/><circle cx="400" cy="64" r="2.5"/><circle cx="352" cy="120" r="2"/><circle cx="150" cy="140" r="2"/><circle cx="440" cy="150" r="3"/></g>
+<circle cx="256" cy="300" r="140" fill="url(#sunB)"/>
+<g fill="#0d1930" opacity=".92">
+  <path d="M0 352h46v-34h40v22h36v-46h44v30h28v-18h160v22h30v-40h42v34h34v-18h46v110H0z"/>
+</g>
+<!-- Tashkent TV tower -->
+<g fill="#0d1930">
+  <rect x="253.5" y="58" width="5" height="116"/>
+  <path d="M228 176h56l-8 24h-40z"/>
+  <path d="M236 200h40l-6 10h-28z"/>
+  <path d="M247 210h18l8 190h-34z"/>
+</g>
+<g fill="#1bb2c6"><rect x="236" y="182" width="40" height="5" rx="2"/></g>
+<!-- road -->
+<path d="M214 392h84l190 120H24z" fill="url(#roadB)"/>
+<path d="M214 392h4l-190 120h-4zM298 392h-4l190 120h4z" fill="#efe3c8" opacity=".85"/>
+<g fill="#f4b014">
+  <path d="M253 398h6l2 14h-10z"/><path d="M251 424h10l3 22h-16z"/><path d="M247 462h18l6 34h-30z"/>
+</g>
+</g></svg></span>
+    <h1>Toshkent ko'chalari</h1>
+    <div class="pbar"><i id="bootBar"></i></div>
+    <p id="bootTip"></p>
+  </div>
 
   <div id="rotate"><div><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect x="16" y="4" width="24" height="48" rx="5" fill="none" stroke="#efe3c8" stroke-width="3"/><path d="M46 14c6 4 6 24 0 28" fill="none" stroke="#f4b014" stroke-width="3" stroke-linecap="round"/></svg>Telefonni yotiq holatga buring</div></div>
   <div id="loadmsg" hidden>3D kutubxona yuklanmadi.<br>Internetni tekshirib, sahifani yangilang.</div>
@@ -268,11 +536,25 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 };
 
+/* ---------- settings, profile, stats (saved on the device) ---------- */
+const DEF = { master: 80, engine: 70, sfx: 80, q: -1, view: 1, fps: 60, showFps: 0, sens: 100, opac: 90, csize: 1, units: 0, cam: 0, mini: 1, hints: 1, traffic: 1, haptic: 1 };
+const SET = Object.assign({}, DEF, store.get('tt3-set', {}));
+const PROF = Object.assign({ name: '', col: 0, done: 0 }, store.get('tt3-prof', {}));
+const ST = Object.assign({ time: 0, km: 0, deliv: 0, earn: 0, top: 0, busts: 0, evaded: 0 }, store.get('tt3-st', {}));
+let OWN = store.get('tt3-own', ['cobalt']); if (!Array.isArray(OWN) || !OWN.length) OWN = ['cobalt'];
+const saveSet = () => store.set('tt3-set', SET), saveProf = () => store.set('tt3-prof', PROF);
+const saveAll = () => { store.set('tt3-st', ST); store.set('tt3-own', OWN); saveProf(); saveSet(); };
+const PALETTE = [null, 0xd9352c, 0x2f6fd6, 0xf1efe8, 0x20252d, 0xee8a1d, 0x34c77b, 0x8a5fb0, 0xf4b014];
+const TRAF = () => [14, 26, 40][SET.traffic] || 26;
+const unitLbl = () => SET.units ? 'mph' : 'km/soat';
+const VOL = { m: 0.8, e: 0.7, s: 0.8 };
+const SN = ['Tugmalar', "G'ildirak", 'Qiyalash'];
+
 const CARS = [
-  { id: 'cobalt',  name: 'Cobalt',  kind: 'sedan', color: 0xd9352c, max: 38, acc: 15,   steer: 1.9, note: 'Muvozanatli sedan' },
-  { id: 'nexia',   name: 'Nexia',   kind: 'sedan', color: 0x2f6fd6, max: 36, acc: 14.5, steer: 2.1, note: 'Chaqqon, burilishda yaxshi' },
-  { id: 'damas',   name: 'Damas',   kind: 'van',   color: 0xf1efe8, max: 30, acc: 11,   steer: 1.8, note: "Ixcham, sekin tezlanadi" },
-  { id: 'tracker', name: 'Tracker', kind: 'suv',   color: 0xee8a1d, max: 40, acc: 16,   steer: 1.7, note: "Kuchli va mustahkam" }
+  { id: 'cobalt',  name: 'Cobalt',  kind: 'sedan', color: 0xd9352c, max: 38, acc: 15,   steer: 1.9, note: 'Muvozanatli sedan', price: 0 },
+  { id: 'nexia',   name: 'Nexia',   kind: 'sedan', color: 0x2f6fd6, max: 36, acc: 14.5, steer: 2.1, note: 'Chaqqon, burilishda yaxshi', price: 80000 },
+  { id: 'damas',   name: 'Damas',   kind: 'van',   color: 0xf1efe8, max: 30, acc: 11,   steer: 1.8, note: "Ixcham, sekin tezlanadi", price: 120000 },
+  { id: 'tracker', name: 'Tracker', kind: 'suv',   color: 0xee8a1d, max: 40, acc: 16,   steer: 1.7, note: "Kuchli va mustahkam", price: 250000 }
 ];
 const DIMS = { sedan: { w: 1.74, l: 4.5, m: 1 }, suv: { w: 1.78, l: 4.3, m: 1.3 }, van: { w: 1.4, l: 3.3, m: 1.1 }, bus: { w: 2.5, l: 10.2, m: 4 } };
 const STREETS_V = ["Amir Temur ko'chasi", "Navoiy ko'chasi", "Bunyodkor shoh ko'chasi", "Shota Rustaveli ko'chasi", "Mustaqillik ko'chasi", "Yunusobod ko'chasi", "Oybek ko'chasi", "Buyuk Ipak Yo'li", "Chilonzor ko'chasi"];
@@ -337,7 +619,8 @@ sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 
 { const sc = sun.shadow.camera; sc.left = -72; sc.right = 72; sc.top = 72; sc.bottom = -72; sc.near = 10; sc.far = 420; sc.updateProjectionMatrix(); }
 sun.shadow.bias = -0.0007; scene.add(sun); scene.add(sun.target);
 
-let quality = store.get('tt3-q', 1) ? 1 : 0, composer = null, gradePass = null, fxaaPass = null;
+if (SET.q < 0) SET.q = small ? 1 : 2;
+let quality = SET.q === 2 ? 1 : 0, composer = null, gradePass = null, fxaaPass = null;
 const GRADE = {
   uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -893,7 +1176,7 @@ function loadModels() {
   return new Promise(res => {
     if (!T.GLTFLoader) return res();
     const ld = new T.GLTFLoader(), ids = Object.keys(MODELS); let left = ids.length, done = false;
-    const fin = () => { if (!done) { done = true; res(); } }, one = () => { if (--left <= 0) fin(); };
+    const fin = () => { if (!done) { done = true; res(); } }, one = () => { bootP(0.1 + 0.55 * (ids.length - Math.max(left - 1, 0)) / ids.length); if (--left <= 0) fin(); };
     setTimeout(fin, 4000);
     ids.forEach(id => {
       try {
@@ -1069,6 +1352,7 @@ const hero = makePed(0x2b6a7a, 0x232a3a, 0xe0b08c, 0x20252d);
 { const bl = new T.Mesh(blobGeo, blobMat); bl.rotation.x = -Math.PI / 2; bl.scale.set(1.6, 1.6, 1); bl.position.y = 0.04; hero.add(bl); hero.visible = false; scene.add(hero); }
 const pl = { x: 0, z: 0, h: 0, vx: 0, vz: 0, speed: 0, foot: false, walkT: 0 };
 let carDef = CARS[store.get('tt3-car', 0) | 0] || CARS[0];
+if (!OWN.includes(carDef.id)) carDef = CARS[0];
 let money = 0, wanted = 0, evadeT = 0, bustT = 0, hitT = -9;
 let mode = 'menu', time = 0, camYaw = 0, deadT = 0;
 const inp = { L: false, R: false, G: false, B: false, H: false, N: false };
@@ -1135,7 +1419,7 @@ function renderStars() {
 function policeCount() { let c = 0; for (const v of vehs) if (v.police) c++; return c; }
 
 /* ---------- missions ---------- */
-let mission = null, mTimer = 0, markerPickup = null;
+let mission = null, mTimer = 0, markerPickup = null, missionWait = 0, saveT = 10;
 const beamG = new T.CylinderGeometry(3.4, 3.4, 80, 16, 1, true);
 function makeMarker(color) {
   const g = new T.Group();
@@ -1169,7 +1453,7 @@ function renderMission() {
     : '<b>Yo\'lovchini eltib bering</b>' + mission.name + '<div class="row"><span id="mDist"></span><span id="mTime"></span></div><div class="row"><span>Mukofot</span><span>' + fmt(mission.reward) + " so'm</span></div>";
 }
 function updateMission(dt) {
-  if (!mission) { if (!pl.foot || true) newPickup(); return; }
+  if (!mission) { missionWait -= dt; if (missionWait <= 0) newPickup(); return; }
   const tx = mission.i * P, tz = mission.j * P, d = Math.hypot(tx - pl.x, tz - pl.z);
   const md = $('mDist'); if (md) md.textContent = Math.round(d) + ' m';
   if (mission.stage === 'pickup') {
@@ -1177,15 +1461,15 @@ function updateMission(dt) {
   } else {
     mTimer -= dt; const mt = $('mTime'); if (mt) mt.textContent = Math.max(0, Math.ceil(mTimer)) + ' s';
     if (d < 8 && cur && !pl.foot) {
-      money += mission.reward; say('+' + fmt(mission.reward) + " so'm. Yo'lovchi tushdi", 'good'); store.set('tt3-money', money); mkY.visible = false; mission = null; setTimeout(() => { if (mode === 'play') newPickup(); }, 2500); renderMission();
-    } else if (mTimer <= 0) { say("Vaqt tugadi. Yo'lovchi ketib qoldi", 'bad'); mkY.visible = false; mission = null; setTimeout(() => { if (mode === 'play') newPickup(); }, 1500); renderMission(); }
+      money += mission.reward; ST.deliv++; ST.earn += mission.reward; say('+' + fmt(mission.reward) + " so'm. Yo'lovchi tushdi", 'good'); store.set('tt3-money', money); mkY.visible = false; mission = null; missionWait = 2.5; renderMission();
+    } else if (mTimer <= 0) { say("Vaqt tugadi. Yo'lovchi ketib qoldi", 'bad'); mkY.visible = false; mission = null; missionWait = 1.5; renderMission(); }
   }
   mkG.rotation.y += dt; mkY.rotation.y += dt;
 }
 
 /* ---------- HUD helpers ---------- */
 let toastT = 0;
-function say(msg, kind) { const el = $('toast'); el.textContent = msg; el.className = 'show ' + (kind || ''); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+function say(msg, kind) { if (kind === 'info' && !SET.hints) return; const el = $('toast'); el.textContent = msg; el.className = 'show ' + (kind || ''); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
 function streetName() {
   const rx = Math.round(clamp(pl.x, 0, SIZE) / P), rz = Math.round(clamp(pl.z, 0, SIZE) / P);
   return Math.abs(pl.x - rx * P) <= Math.abs(pl.z - rz * P) ? STREETS_V[rx] : STREETS_H[rz];
@@ -1217,7 +1501,7 @@ function enterVeh(v) {
   if (cur && cur !== v) lightsOn(cur, false);
   cur = v; v.ai = 'player'; v.dead = false; pl.foot = false; hero.visible = false; lightsOn(v, lightsPref);
   pl.x = v.x; pl.z = v.z; pl.h = v.h; v.vx = Math.sin(v.h) * v.speed; v.vz = Math.cos(v.h) * v.speed;
-  $('vname').textContent = v.name || (v.police ? 'Politsiya' : 'Mashina'); $('kmhLbl').textContent = 'km/soat';
+  $('vname').textContent = v.name || (v.police ? 'Politsiya' : 'Mashina'); $('kmhLbl').textContent = unitLbl();
 }
 function exitVeh() {
   const v = cur; if (!v) return;
@@ -1240,7 +1524,7 @@ function tryAction() {
   }
   if (best.police) best.police = false;
   enterVeh(best);
-  if (stolen) setTimeout(() => { if (mode === 'play') while (vehs.filter(v => v.ai === 'traffic').length < 26) if (!spawnTraffic()) break; }, 1500);
+  if (stolen) setTimeout(() => { if (mode === 'play') while (vehs.filter(v => v.ai === 'traffic').length < TRAF()) if (!spawnTraffic()) break; }, 1500);
 }
 function updatePlayer(dt) {
   if (actPress) { actPress = false; tryAction(); }
@@ -1283,7 +1567,7 @@ function updatePlayer(dt) {
   const tgt = raw !== 0 ? raw : steerMode === 1 ? wheelVal : steerMode === 2 ? tiltVal : 0;
   if (steerMode === 0 || raw !== 0) steerVal += clamp(tgt - steerVal, -(tgt === 0 ? 6 : 3.4) * dt, (tgt === 0 ? 6 : 3.4) * dt);
   else steerVal += (tgt - steerVal) * Math.min(1, 14 * dt);
-  const sIn = steerVal;
+  const sIn = steerVal * (SET.sens / 100);
   v.h -= sIn * v.steer * clamp(vf / 7, -1, 1) * (inp.H ? 1.5 : 1) / (1 + Math.abs(vf) * 0.03) * dt;
   const nfx = Math.sin(v.h), nfz = Math.cos(v.h), nrx = -nfz, nrz = nfx;
   v.vx = nfx * vf + nrx * vl; v.vz = nfz * vf + nrz * vl;
@@ -1302,11 +1586,13 @@ function updatePlayer(dt) {
   if (v.z < -10 || v.z > lim) { v.z = clamp(v.z, -10, lim); v.vz *= -0.3; }
   v.speed = v.vx * Math.sin(v.h) + v.vz * Math.cos(v.h);
   pl.x = v.x; pl.z = v.z; pl.h = v.h; pl.vx = v.vx; pl.vz = v.vz; pl.speed = Math.hypot(v.vx, v.vz);
+  ST.km += Math.abs(v.speed) * dt / 1000; { const kh = Math.abs(v.speed) * 3.6; if (kh > ST.top) ST.top = kh; }
   place(v);
   if (!alive) { deadT += dt; if (deadT > 1.6) { deadT = 0; exitVeh(); say('Mashina ishdan chiqdi. Boshqa mashina oling', 'bad'); } }
 }
 function damage(v, amt) {
   if (v !== cur) return; v.hp = Math.max(0, v.hp - amt * 2.2); shakeT = 0.3;
+  if (SET.haptic && navigator.vibrate) { try { navigator.vibrate(Math.min(90, 25 + amt * 6)); } catch (_) {} }
   $('hpFill').style.width = v.hp + '%'; $('hpFill').style.background = v.hp > 55 ? 'var(--green)' : v.hp > 25 ? 'var(--saffron)' : 'var(--red)';
 }
 let shakeT = 0;
@@ -1363,10 +1649,10 @@ function audioUpdate() {
   try {
     const on = soundOn && mode === 'play', now = actx.currentTime;
     const sp = cur ? Math.abs(cur.speed) : 0;
-    eng.frequency.setTargetAtTime(38 + sp * 3.2, now, 0.08); engG.gain.setTargetAtTime(on && cur ? 0.035 + (inp.G ? 0.02 : 0) : 0, now, 0.1);
+    eng.frequency.setTargetAtTime(38 + sp * 3.2, now, 0.08); engG.gain.setTargetAtTime(on && cur ? (0.035 + (inp.G ? 0.02 : 0)) * VOL.m * VOL.e * 1.8 : 0, now, 0.1);
     let near = 1e9; if (wanted > 0) for (const v of vehs) if (v.police) near = Math.min(near, Math.hypot(v.x - pl.x, v.z - pl.z));
     sir.frequency.setValueAtTime(Math.sin(time * 6) > 0 ? 760 : 960, now);
-    sirG.gain.setTargetAtTime(on && near < 90 ? 0.012 : 0, now, 0.1);
+    sirG.gain.setTargetAtTime(on && near < 90 ? 0.012 * VOL.m * VOL.s * 1.55 : 0, now, 0.1);
   } catch (_) {}
 }
 
@@ -1387,7 +1673,7 @@ function honk() {
   audioInit(); if (!actx || !soundOn) return;
   try {
     const g = actx.createGain(), o1 = actx.createOscillator(), o2 = actx.createOscillator(), t = actx.currentTime;
-    o1.type = o2.type = 'square'; o1.frequency.value = 392; o2.frequency.value = 494; g.gain.value = 0.05;
+    o1.type = o2.type = 'square'; o1.frequency.value = 392; o2.frequency.value = 494; g.gain.value = 0.05 * VOL.m * VOL.s * 1.55;
     o1.connect(g); o2.connect(g); g.connect(actx.destination); o1.start(t); o2.start(t); o1.stop(t + 0.4); o2.stop(t + 0.4);
   } catch (_) {}
 }
@@ -1396,22 +1682,12 @@ function cycleCamera() { camMode = (camMode + 1) % 3; say('Kamera: ' + ['orqadan
 const SM_NAMES = ['Tugmalar', "Rul g'ildiragi", 'Qiyalash (telefon)'];
 function applySteerUI() {
   $('steerBtns').hidden = steerMode !== 0; $('wheel').hidden = steerMode !== 1;
-  $('steerBtn').textContent = 'Rul: ' + SM_NAMES[steerMode];
-  $('tiltBtn').hidden = $('calBtn').hidden = steerMode !== 2;
-  $('tiltBtn').textContent = "Qiyalash yo'nalishi: " + (tiltInv ? 'Teskari' : 'Oddiy');
-  buildSteerCards();
+  if (!$('settings').hidden) buildSettings();
+  if (!$('welcome').hidden) buildWelcome();
 }
 function setSteerMode(m) {
   steerMode = m; store.set('tt3-sm', m); steerVal = 0; wheelDeg = 0; tiltZero = null; applySteerUI();
   if (m === 2) askMotion();
-}
-function buildSteerCards() {
-  const el = $('steerCards'); if (!el) return; el.innerHTML = '';
-  SM_NAMES.forEach((n, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'card' + (i === steerMode ? ' sel' : '');
-    b.innerHTML = '<span><span class="cn">' + n + '</span><span class="cs">' + ['Chap va o\'ng tugmalar', 'Ekrandagi rulni burang', 'Telefonni rul kabi egib boshqaring'][i] + '</span></span>';
-    b.addEventListener('click', () => setSteerMode(i)); el.appendChild(b);
-  });
 }
 function updateSteerUI(dt) {
   if (!wheelHeld) { wheelDeg *= Math.exp(-9 * dt); if (Math.abs(wheelDeg) < 0.5) wheelDeg = 0; }
@@ -1481,6 +1757,7 @@ function update(dt) {
   time += dt; gtime += dt; updateLights();
   if (mode === 'play') {
     updateSteerUI(dt);
+    ST.time += dt; saveT -= dt; if (saveT <= 0) { saveT = 10; saveAll(); }
     updatePlayer(dt);
     for (const v of vehs) if (v !== cur && v.ai !== 'parked') updateAI(v, dt);
     collideVehicles();
@@ -1490,7 +1767,7 @@ function update(dt) {
     // police logic
     if (pl && wanted > 0) {
       let near = 1e9; for (const v of vehs) if (v.police) near = Math.min(near, Math.hypot(v.x - pl.x, v.z - pl.z));
-      if (near > 75) { evadeT += dt; if (evadeT > 10) { evadeT = 0; setWanted(wanted - 1); if (!wanted) say('Siz politsiyadan qutuldingiz', 'good'); } }
+      if (near > 75) { evadeT += dt; if (evadeT > 10) { evadeT = 0; setWanted(wanted - 1); if (!wanted) { ST.evaded++; say('Siz politsiyadan qutuldingiz', 'good'); } } }
       else if (evadeT > 0) evadeT = 0;
       renderStars();
       const slow = pl.foot ? true : Math.abs(pl.speed) < 5;
@@ -1501,14 +1778,14 @@ function update(dt) {
       spawnT = 1.5;
       const want = wanted ? wanted + 2 : 2;
       if (policeCount() < want) spawnPolice();
-      const tc = vehs.filter(v => v.ai === 'traffic').length; if (tc < 26) spawnTraffic();
+      const tc = vehs.filter(v => v.ai === 'traffic').length, TM = TRAF(); if (tc < TM) spawnTraffic(); else if (tc > TM + 2) pruneTraffic();
       // far police return to road
     }
     updateMission(dt);
     hudT -= dt;
     if (hudT <= 0) {
       hudT = 0.1;
-      const sp = cur ? Math.round(Math.abs(cur.speed) * 3.6) : 0; $('kmh').textContent = cur ? sp : '';
+      const sp = cur ? Math.round(Math.abs(cur.speed) * (SET.units ? 2.237 : 3.6)) : 0; $('kmh').textContent = cur ? sp : '';
       $('money').innerHTML = fmt(money) + "<small>so'm</small>"; $('street').textContent = streetName();
       $('hpBar').style.visibility = cur ? 'visible' : 'hidden';
       if (cur) { $('hpFill').style.width = cur.hp + '%'; }
@@ -1521,28 +1798,35 @@ function update(dt) {
   updateCamera(dt);
 }
 function busted() {
-  mode = 'over'; releaseKeys(); $('controls').hidden = true;
+  mode = 'over'; releaseKeys(); $('controls').hidden = true; ST.busts++; muteAudio();
   const fine = Math.min(money, Math.max(20000, Math.round(money * 0.1 / 1000) * 1000)); money -= fine; store.set('tt3-money', money);
   $('banner').hidden = false; $('bnTitle').textContent = 'Ushlandingiz'; $('bnSub').textContent = 'Jarima: ' + fmt(fine) + " so'm";
   setTimeout(() => {
     if (mode !== 'over') return;
     for (const v of vehs.filter(v => v.police)) removeVeh(v);
     setWanted(0); bustT = 0; if (cur) exitVeh();
-    pl.x = P - 9.5; pl.z = P + 22; pl.h = 0; camYaw = 0; mission = null; mkG.visible = mkY.visible = false;
+    pl.x = P - 9.5; pl.z = P + 22; pl.h = 0; camYaw = 0; mission = null; missionWait = 2; mkG.visible = mkY.visible = false;
     $('banner').hidden = true; $('controls').hidden = false; mode = 'play'; say("Politsiya bo'limidan chiqdingiz", 'info');
   }, 3500);
 }
 
 function releaseKeys() { inp.L = inp.R = inp.G = inp.B = inp.H = inp.N = false; wheelHeld = false; document.querySelectorAll('.ctl.on').forEach(b => b.classList.remove('on')); }
-let last = 0, fpsAcc = 0, fpsN = 0;
+let last = 0, fpsAcc = 0, fpsN = 0, fpsWarm = 0, fpsShow = 0, fpsFrames = 0, lastMode = '';
 function frame(ts) {
   requestAnimationFrame(frame);
+  if (SET.fps && ts - last < 1000 / SET.fps - 2) return;
   const raw = (ts - last) / 1000 || 0, dt = Math.min(0.05, raw); last = ts;
+  if (mode !== lastMode) { lastMode = mode; $('app').classList.toggle('ingame', mode !== 'menu'); }
+  fpsShow += raw; fpsFrames++;
+  if (fpsShow >= 0.5) { if (SET.showFps) $('fps').textContent = Math.round(fpsFrames / fpsShow) + ' FPS'; fpsShow = 0; fpsFrames = 0; }
   if (mode === 'play' && composer) {
-    fpsAcc += Math.min(raw, 0.5); fpsN++;
-    if (fpsAcc > 5) {
-      const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0;
-      if (avg > 0.042) { quality = 0; composer = null; $('quality').textContent = 'Grafika: Oddiy'; say("Telefon sekin ishlayapti. Grafika Oddiy rejimga o'tdi", 'info'); }
+    fpsWarm += Math.min(raw, 0.5);
+    if (fpsWarm > 4) {
+      fpsAcc += Math.min(raw, 0.5); fpsN++;
+      if (fpsAcc > 5) {
+        const avg = fpsAcc / fpsN; fpsAcc = 0; fpsN = 0;
+        if (avg > 0.042) { SET.q = 1; saveSet(); applyGfx(); say("Telefon sekin ishlayapti. Grafika O'rta rejimga o'tdi", ''); }
+      }
     }
   } else { fpsAcc = 0; fpsN = 0; }
   if (mode === 'play' && mqP.matches) pauseGame();
@@ -1557,7 +1841,7 @@ function init() {
   updateLights(); buildCity();
   scene.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
   mkG = makeMarker(0x34c77b); mkY = makeMarker(0xf4b014);
-  for (let k = 0; k < 26; k++) spawnTraffic();
+  for (let k = 0; k < TRAF(); k++) spawnTraffic();
   for (let k = 0; k < 2; k++) spawnPolice();
   for (let k = 0; k < 46; k++) spawnPed();
 }
@@ -1566,29 +1850,224 @@ function startGame() {
   money = store.get('tt3-money', 0) | 0;
   if (cur) { cur.ai = 'parked'; }
   const old = vehs.filter(v => v.name); old.forEach(removeVeh);
-  const v = newVeh(carDef.kind, carDef.color, 'player', { max: carDef.max, acc: carDef.acc, steer: carDef.steer, name: carDef.name, model: carDef.id });
+  const col = PROF.col > 0 && PALETTE[PROF.col] ? PALETTE[PROF.col] : carDef.color;
+  const v = newVeh(carDef.kind, col, 'player', { max: carDef.max, acc: carDef.acc, steer: carDef.steer, name: carDef.name, model: carDef.id });
   v.x = 3 * P - 4; v.z = 3 * P + 24; v.h = 0; v.d = 1; v.ni = 3; v.nj = 4; place(v);
   for (const o of vehs) if (o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 18) { o.x += 40; o.z += 40; place(o); }
-  cur = null; enterVeh(v); camYaw = 0; wanted = 0; evadeT = 0; bustT = 0; deadT = 0;
+  cur = null; enterVeh(v); camYaw = 0; wanted = 0; evadeT = 0; bustT = 0; deadT = 0; nitro = 100; camMode = SET.cam; fpsWarm = 0;
   for (const p of vehs) if (p.police) { p.chase = false; }
-  mission = null; renderStars();
+  mission = null; missionWait = 0; mkG.visible = mkY.visible = false; renderStars(); renderMission();
   $('hpFill').style.width = '100%'; $('hpFill').style.background = 'var(--green)';
-  mode = 'play'; $('menu').hidden = true; $('pause').hidden = true; $('hud').hidden = false; $('controls').hidden = false; $('banner').hidden = true;
+  mode = 'play'; $('menu').hidden = true; closeSubs(); $('pause').hidden = true; $('hud').hidden = false; $('controls').hidden = false; $('banner').hidden = true;
   say("Gaz tugmasi bilan yuring. Yashil doiraga boring", 'info');
 }
-function pauseGame() { if (mode !== 'play') return; mode = 'pause'; releaseKeys(); $('pause').hidden = false; }
-function resumeGame() { if (mode !== 'pause') return; mode = 'play'; $('pause').hidden = true; }
-function toMenu() { mode = 'menu'; releaseKeys(); $('pause').hidden = true; $('hud').hidden = true; $('controls').hidden = true; $('menu').hidden = false; $('banner').hidden = true; }
+function muteAudio() {
+  if (!actx) return;
+  try { const n = actx.currentTime; engG.gain.setTargetAtTime(0, n, 0.05); sirG.gain.setTargetAtTime(0, n, 0.05); } catch (_) {}
+}
+function pauseGame() {
+  if (mode !== 'play') return;
+  mode = 'pause'; releaseKeys(); muteAudio(); saveAll(); $('toast').classList.remove('show');
+  $('pStat').textContent = fmt(money) + " so'm · " + fmtTime(ST.time) + ' · ' + carDef.name;
+  $('pause').hidden = false;
+}
+function resumeGame() { if (mode !== 'pause') return; closeSubs(); mode = 'play'; $('pause').hidden = true; }
+function toMenu() {
+  mode = 'menu'; releaseKeys(); muteAudio(); saveAll(); closeSubs();
+  $('pause').hidden = true; $('hud').hidden = true; $('controls').hidden = true; $('menu').hidden = false; $('banner').hidden = true;
+  refreshMenu();
+}
+function pruneTraffic() {
+  let far = null, fd = 0;
+  for (const v of vehs) if (v.ai === 'traffic') { const d = Math.hypot(v.x - pl.x, v.z - pl.z); if (d > 70 && d > fd) { fd = d; far = v; } }
+  if (far) removeVeh(far);
+}
 
-function buildCars() {
-  const el = $('cars'); el.innerHTML = '';
-  CARS.forEach(c => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'card' + (c === carDef ? ' sel' : '');
-    b.innerHTML = '<span class="sw" style="background:#' + c.color.toString(16).padStart(6, '0') + '"></span><span><span class="cn">' + c.name + '</span><span class="cs">' + c.note + '</span></span>';
-    b.addEventListener('click', () => { carDef = c; store.set('tt3-car', CARS.indexOf(c)); buildCars(); });
-    el.appendChild(b);
+/* ---------- small helpers ---------- */
+const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fmtTime = s => { const m = Math.floor(s / 60); return m >= 60 ? Math.floor(m / 60) + ' soat ' + (m % 60) + ' daq' : m + ' daq'; };
+function ui() {
+  audioInit(); if (!actx || !soundOn) return;
+  try {
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = 'triangle'; o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(990, t + 0.06);
+    g.gain.setValueAtTime(0.05 * VOL.m * Math.max(0.3, VOL.s), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.1);
+  } catch (_) {}
+}
+function confirmBox(t, d, ok, fn) {
+  $('cfT').textContent = t; $('cfD').textContent = d; $('cfOk').textContent = ok; $('confirm').hidden = false;
+  $('cfOk').onclick = () => { ui(); $('confirm').hidden = true; fn(); };
+  $('cfNo').onclick = () => { ui(); $('confirm').hidden = true; };
+}
+
+/* ---------- apply settings ---------- */
+let shadowSz = 0;
+function applyGfx() {
+  const q = SET.q, base = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75);
+  renderer.setPixelRatio(q === 0 ? 1 : q === 1 ? Math.min(base, 1.25) : base);
+  sun.castShadow = q > 0;
+  const sz = q === 2 && !small ? 2048 : 1024;
+  if (sz !== shadowSz) { shadowSz = sz; sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  scene.fog.far = [220, 340, 520][SET.view] || 340;
+  quality = q === 2 ? 1 : 0; setupComposer(); resize();
+}
+function applyUI() {
+  $('mini').style.display = SET.mini ? '' : 'none';
+  $('fps').hidden = !SET.showFps;
+  const c = $('controls'); c.style.opacity = String(SET.opac / 100); c.style.setProperty('--cs', String([0.82, 1, 1.14][SET.csize] || 1));
+  if (cur && !pl.foot) $('kmhLbl').textContent = unitLbl();
+}
+function applyAudio() { VOL.m = SET.master / 100; VOL.e = SET.engine / 100; VOL.s = SET.sfx / 100; soundOn = SET.master > 0; }
+function applySettings(k) { if (k === 'q' || k === 'view') applyGfx(); applyUI(); applyAudio(); }
+
+/* ---------- menu / profile ---------- */
+const hasSave = () => ST.time > 5 || (store.get('tt3-money', 0) | 0) > 0 || OWN.length > 1;
+function refreshMenu() {
+  const sv = hasSave(), m = store.get('tt3-money', 0) | 0, nm = PROF.name || 'Haydovchi';
+  $('mContLbl').textContent = sv ? 'Davom etish' : "O'yinni boshlash";
+  $('mContSub').textContent = sv ? fmt(m) + " so'm" : '';
+  $('mNew').hidden = !sv;
+  $('pName').textContent = nm; $('pAv').textContent = nm[0].toUpperCase();
+  $('pSub').textContent = fmt(m) + " so'm · " + carDef.name + (sv ? ' · ' + fmtTime(ST.time) : '');
+}
+const SUBS = ['garage', 'settings', 'help', 'stats'];
+const subOpen = () => SUBS.some(i => !$(i).hidden);
+function openSub(id) {
+  SUBS.forEach(i => $(i).hidden = true); $(id).hidden = false; $(id).scrollTop = 0; ui();
+  if (id === 'garage') buildGarage(); else if (id === 'settings') buildSettings(); else if (id === 'stats') buildStats();
+}
+function closeSubs() { SUBS.forEach(i => $(i).hidden = true); refreshMenu(); }
+
+/* ---------- garage ---------- */
+const RNG = { max: [30, 40], acc: [11, 16], steer: [1.7, 2.1] };
+const sbar = (l, v, r) => '<span class="sbar"><span>' + l + '</span><i><b style="width:' + Math.round(30 + 70 * (v - r[0]) / (r[1] - r[0])) + '%"></b></i></span>';
+const hex6 = c => '#' + c.toString(16).padStart(6, '0');
+function buyCar(c) {
+  const m = store.get('tt3-money', 0) | 0;
+  if (m < c.price) { say("Yetarli pul yo'q. Yana " + fmt(c.price - m) + " so'm kerak", 'bad'); return; }
+  confirmBox('Sotib olish', c.name + ' narxi: ' + fmt(c.price) + " so'm", 'Sotib olish', () => {
+    store.set('tt3-money', m - c.price); OWN.push(c.id); carDef = c; store.set('tt3-car', CARS.indexOf(c)); saveAll();
+    buildGarage(); say(c.name + ' garajingizda', 'good');
   });
 }
+function buildGarage() {
+  $('gCash').textContent = fmt(store.get('tt3-money', 0) | 0) + " so'm";
+  const el = $('cars'); el.innerHTML = '';
+  CARS.forEach(c => {
+    const own = OWN.includes(c.id), sel = c === carDef;
+    const b = mk('button', 'card gcar' + (sel ? ' sel' : '') + (own ? '' : ' lock')); b.type = 'button';
+    const shown = sel && PROF.col > 0 && PALETTE[PROF.col] ? PALETTE[PROF.col] : c.color;
+    b.innerHTML = '<span class="gt"><span class="sw" style="background:' + hex6(shown) + '"></span><span class="cn">' + c.name + '</span><i class="tag">' + (sel ? 'Tanlangan' : own ? 'Sizniki' : fmt(c.price) + " so'm") + '</i></span>'
+      + '<span class="cs">' + c.note + '</span><span class="sbars">' + sbar('Tezlik', c.max, RNG.max) + sbar('Tezlanish', c.acc, RNG.acc) + sbar('Burilish', c.steer, RNG.steer) + '</span>';
+    b.addEventListener('click', () => { ui(); if (own) { carDef = c; store.set('tt3-car', CARS.indexOf(c)); buildGarage(); } else buyCar(c); });
+    el.appendChild(b);
+  });
+  const cw = $('colors'); cw.innerHTML = '';
+  PALETTE.forEach((p, i) => {
+    const b = mk('button', 'swb' + (PROF.col === i ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', i ? 'Rang ' + i : 'Asl rang');
+    b.style.background = p == null ? 'conic-gradient(#d9352c,#f4b014,#34c77b,#2f6fd6,#d9352c)' : hex6(p);
+    b.addEventListener('click', () => { ui(); PROF.col = i; saveProf(); buildGarage(); });
+    cw.appendChild(b);
+  });
+}
+
+/* ---------- settings ---------- */
+function wipeProgress() {
+  store.set('tt3-money', 0); Object.assign(ST, { time: 0, km: 0, deliv: 0, earn: 0, top: 0, busts: 0, evaded: 0 });
+  OWN = ['cobalt']; carDef = CARS[0]; store.set('tt3-car', 0); PROF.col = 0; money = 0; saveAll(); refreshMenu();
+}
+let setTab = 'gfx';
+const TABS = [
+  { id: 'gfx', n: 'Grafika', items: [
+    { t: 'Grafika sifati', d: "Past: tez va batareyani tejaydi. Yuqori: soyalar va yorug'lik effektlari.", ty: 'seg', k: 'q', o: [['Past', 0], ["O'rta", 1], ['Yuqori', 2]] },
+    { t: "Ko'rinish masofasi", d: "Uzoq bo'lsa telefon ko'proq ishlaydi.", ty: 'seg', k: 'view', o: [['Yaqin', 0], ["O'rta", 1], ['Uzoq', 2]] },
+    { t: 'Kadr chegarasi', d: 'Batareyani tejash uchun 30 ni tanlang.', ty: 'seg', k: 'fps', o: [['30', 30], ['60', 60], ['Cheksiz', 0]] },
+    { t: "FPS ko'rsatish", ty: 'tog', k: 'showFps' }
+  ] },
+  { id: 'snd', n: 'Ovoz', items: [
+    { t: 'Umumiy ovoz', ty: 'rng', k: 'master' },
+    { t: 'Dvigatel', ty: 'rng', k: 'engine' },
+    { t: 'Signal va sirena', ty: 'rng', k: 'sfx' }
+  ] },
+  { id: 'ctl', n: 'Boshqaruv', items: [
+    { t: 'Rul turi', ty: 'seg', o: SN.map((n, i) => [n, i]), get: () => steerMode, set: v => setSteerMode(v) },
+    { t: 'Rul sezgirligi', d: "Yuqori bo'lsa mashina tez buriladi.", ty: 'rng', k: 'sens', min: 50, max: 150, step: 5 },
+    { t: "Qiyalash yo'nalishi", d: "Telefonni egganda mashina teskari burilsa yoqing.", ty: 'tog', get: () => !!tiltInv, set: v => { tiltInv = v ? 1 : 0; store.set('tt3-ti', tiltInv); }, show: () => steerMode === 2 },
+    { t: 'Qiyalashni nolga keltirish', d: "Telefonni qulay holatda ushlab turib bosing.", ty: 'act', l: 'Nolga', fn: () => { tiltZero = null; say('Qiyalash nolga keltirildi', 'info'); }, show: () => steerMode === 2 },
+    { t: 'Tugmalar shaffofligi', ty: 'rng', k: 'opac', min: 30, max: 100, step: 5 },
+    { t: "Tugmalar o'lchami", ty: 'seg', k: 'csize', o: [['Kichik', 0], ["O'rta", 1], ['Katta', 2]] }
+  ] },
+  { id: 'game', n: "O'yin", items: [
+    { t: 'Tezlik birligi', ty: 'seg', k: 'units', o: [['km/soat', 0], ['mph', 1]] },
+    { t: 'Boshlang\'ich kamera', ty: 'seg', k: 'cam', o: [['Orqadan', 0], ['Kapot', 1], ['Uzoqdan', 2]] },
+    { t: 'Transport zichligi', d: 'Ko\'p bo\'lsa shahar jonli, lekin telefon sekinlashadi.', ty: 'seg', k: 'traffic', o: [['Kam', 0], ["O'rta", 1], ["Ko'p", 2]] },
+    { t: 'Minixarita', ty: 'tog', k: 'mini' },
+    { t: 'Maslahatlar', d: "Ekran tepasidagi yo'l-yo'riq xabarlari.", ty: 'tog', k: 'hints' },
+    { t: 'Tebranish', d: 'Urilganda telefon titraydi (Android).', ty: 'tog', k: 'haptic' },
+    { t: 'Ismingiz', ty: 'name' },
+    { t: "Progressni o'chirish", d: "Pul, mashinalar va statistika o'chadi.", ty: 'act', l: "O'chirish", danger: 1, fn: () => confirmBox("Progressni o'chirish", "Pul, sotib olingan mashinalar va statistika butunlay o'chadi. Davom etasizmi?", "O'chirish", () => { wipeProgress(); buildSettings(); say("Progress o'chirildi", ''); }) }
+  ] }
+];
+function buildSettings() {
+  const tabs = $('tabs'); tabs.innerHTML = '';
+  TABS.forEach(t => { const b = mk('button', 'tab' + (t.id === setTab ? ' on' : ''), t.n); b.type = 'button'; b.onclick = () => { ui(); setTab = t.id; buildSettings(); }; tabs.appendChild(b); });
+  const body = $('setBody'); body.innerHTML = '';
+  const tab = TABS.find(t => t.id === setTab) || TABS[0];
+  tab.items.forEach(it => {
+    if (it.show && !it.show()) return;
+    const row = mk('div', 'srow'); row.appendChild(mk('div', 'lb', '<b>' + it.t + '</b>' + (it.d ? '<small>' + it.d + '</small>' : '')));
+    const get = it.get || (() => SET[it.k]);
+    const set = it.set || (v => { SET[it.k] = v; saveSet(); applySettings(it.k); });
+    if (it.ty === 'seg') {
+      const s = mk('div', 'seg');
+      it.o.forEach(([l, v]) => { const b = mk('button', get() === v ? 'on' : '', l); b.type = 'button'; b.onclick = () => { ui(); set(v); buildSettings(); }; s.appendChild(b); });
+      row.appendChild(s);
+    } else if (it.ty === 'rng') {
+      const r = mk('div', 'rng'), inp = document.createElement('input'), out = mk('output', '', get() + '%');
+      inp.type = 'range'; inp.min = it.min != null ? it.min : 0; inp.max = it.max != null ? it.max : 100; inp.step = it.step || 5; inp.value = get();
+      inp.oninput = () => { out.textContent = inp.value + '%'; SET[it.k] = +inp.value; applySettings(it.k); };
+      inp.onchange = () => { saveSet(); ui(); };
+      r.appendChild(inp); r.appendChild(out); row.appendChild(r);
+    } else if (it.ty === 'tog') {
+      const b = mk('button', 'tog' + (get() ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', get() ? 'true' : 'false');
+      b.onclick = () => { ui(); set(get() ? 0 : 1); buildSettings(); }; row.appendChild(b);
+    } else if (it.ty === 'act') {
+      const b = mk('button', 'abtn' + (it.danger ? ' danger' : ''), it.l); b.type = 'button'; b.onclick = () => { ui(); it.fn(); }; row.appendChild(b);
+    } else if (it.ty === 'name') {
+      const i = mk('input', 'inp'); i.maxLength = 14; i.value = PROF.name; i.placeholder = 'Haydovchi'; i.autocomplete = 'off';
+      i.onchange = () => { PROF.name = i.value.trim().slice(0, 14); saveProf(); refreshMenu(); }; row.appendChild(i);
+    }
+    body.appendChild(row);
+  });
+}
+
+/* ---------- stats and achievements ---------- */
+const ACH = [
+  ['Birinchi buyurtma', "Birinchi yo'lovchini eltib bering", () => ST.deliv >= 1],
+  ['Tajribali taksichi', '10 ta buyurtmani bajaring', () => ST.deliv >= 10],
+  ['Millioner', "Jami 1 000 000 so'm ishlang", () => ST.earn >= 1e6],
+  ['Tezlik ixlosmandi', '150 km/soat dan oshing', () => ST.top >= 150],
+  ['Qochoq', 'Politsiyadan 3 marta qutuling', () => ST.evaded >= 3],
+  ['Garaj egasi', 'Barcha mashinalarni sotib oling', () => OWN.length >= CARS.length]
+];
+function buildStats() {
+  const m = store.get('tt3-money', 0) | 0;
+  const T = [[fmt(m) + " so'm", 'Hozirgi pul'], [ST.deliv, 'Buyurtmalar'], [fmt(ST.earn) + " so'm", 'Jami daromad'], [ST.km.toFixed(1) + ' km', 'Bosib o\'tilgan masofa'], [fmtTime(ST.time), "O'yin vaqti"], [Math.round(ST.top) + ' km/soat', 'Maksimal tezlik'], [ST.busts, 'Ushlanishlar'], [ST.evaded, 'Qutulishlar']];
+  $('tiles').innerHTML = T.map(t => '<div class="tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>').join('');
+  $('achs').innerHTML = ACH.map(a => { const ok = a[2](); return '<div class="ach' + (ok ? ' ok' : '') + '"><span class="ic">' + (ok ? '★' : '·') + '</span><span><b>' + a[0] + '</b><small>' + a[1] + '</small></span></div>'; }).join('');
+}
+
+/* ---------- first launch ---------- */
+function buildWelcome() {
+  const w = $('wSteer'); w.innerHTML = '';
+  const ds = ["Chap va o'ng tugmalar", 'Ekrandagi rulni burash', 'Telefonni egish'];
+  SN.forEach((n, i) => { const b = mk('button', 'card' + (i === steerMode ? ' sel' : ''), '<span><span class="cn">' + n + '</span><span class="cs">' + ds[i] + '</span></span>'); b.type = 'button'; b.onclick = () => { ui(); setSteerMode(i); }; w.appendChild(b); });
+  const q = $('wQ'); q.innerHTML = '';
+  [['Past', 0], ["O'rta", 1], ['Yuqori', 2]].forEach(([l, v]) => { const b = mk('button', SET.q === v ? 'on' : '', l); b.type = 'button'; b.onclick = () => { ui(); SET.q = v; saveSet(); applyGfx(); buildWelcome(); }; q.appendChild(b); });
+}
+function showWelcome() { $('wName').value = PROF.name || ''; buildWelcome(); $('welcome').hidden = false; }
 
 /* ---------- input ---------- */
 function bind(btn, key) {
@@ -1612,33 +2091,80 @@ $('bA').addEventListener('pointerdown', e => { e.preventDefault(); actPress = tr
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('bA').addEventListener(ev, () => $('bA').classList.remove('on')));
 const KEYS = { ArrowLeft: 'L', a: 'L', A: 'L', ArrowRight: 'R', d: 'R', D: 'R', ArrowUp: 'G', w: 'G', W: 'G', ArrowDown: 'B', s: 'B', S: 'B', ' ': 'H', n: 'N', N: 'N' };
 window.addEventListener('keydown', e => {
-  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { if (mode === 'play') pauseGame(); else if (mode === 'pause') resumeGame(); return; }
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+    if (!$('confirm').hidden) $('confirm').hidden = true;
+    else if (!$('welcome').hidden) return;
+    else if (subOpen()) closeSubs();
+    else if (mode === 'play') pauseGame(); else if (mode === 'pause') resumeGame();
+    return;
+  }
   if ((e.key === 'f' || e.key === 'F' || e.key === 'Enter') && mode === 'play') { actPress = true; return; }
   if (mode === 'play' && !e.repeat) { if (e.key === 'c' || e.key === 'C') { cycleCamera(); return; } if (e.key === 'l' || e.key === 'L') { toggleLights(); return; } if (e.key === 'h' || e.key === 'H') { honk(); return; } }
   const k = KEYS[e.key]; if (k && mode === 'play') { inp[k] = true; e.preventDefault(); }
 });
 window.addEventListener('keyup', e => { const k = KEYS[e.key]; if (k) inp[k] = false; });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); saveAll(); } });
+window.addEventListener('pagehide', saveAll);
 window.addEventListener('blur', releaseKeys);
-$('go').addEventListener('click', () => { goLandscape(); askMotion(); startGame(); });
-$('resume').addEventListener('click', resumeGame);
-$('toMenu').addEventListener('click', toMenu);
-$('sound').addEventListener('click', () => { soundOn = !soundOn; $('sound').textContent = 'Ovoz: ' + (soundOn ? 'yoqilgan' : "o'chirilgan"); });
-$('quality').textContent = 'Grafika: ' + (quality ? 'Yuqori' : 'Oddiy');
-$('quality').addEventListener('click', () => { quality = quality ? 0 : 1; store.set('tt3-q', quality); setupComposer(); resize(); $('quality').textContent = 'Grafika: ' + (quality ? 'Yuqori' : 'Oddiy'); });
-$('steerBtn').addEventListener('click', () => setSteerMode((steerMode + 1) % 3));
-$('tiltBtn').addEventListener('click', () => { tiltInv = tiltInv ? 0 : 1; store.set('tt3-ti', tiltInv); applySteerUI(); });
-$('calBtn').addEventListener('click', () => { tiltZero = null; say('Qiyalash nolga keltirildi', 'info'); });
+
+/* ---------- menu buttons ---------- */
+const launch = () => { goLandscape(); askMotion(); startGame(); };
+$('mContinue').addEventListener('click', () => { ui(); launch(); });
+$('mNew').addEventListener('click', () => { ui(); confirmBox("Yangi o'yin", "Hozirgi pul, mashinalar va statistika o'chiriladi. Davom etasizmi?", 'Boshlash', () => { wipeProgress(); launch(); }); });
+$('mGarage').addEventListener('click', () => openSub('garage'));
+$('mSettings').addEventListener('click', () => openSub('settings'));
+$('mStats').addEventListener('click', () => openSub('stats'));
+$('mHelp').addEventListener('click', () => openSub('help'));
+$('pSettings').addEventListener('click', () => openSub('settings'));
+$('pHelp').addEventListener('click', () => openSub('help'));
+$('resume').addEventListener('click', () => { ui(); resumeGame(); });
+$('toMenu').addEventListener('click', () => { ui(); toMenu(); });
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { ui(); closeSubs(); }));
+$('wGo').addEventListener('click', () => { ui(); PROF.name = $('wName').value.trim().slice(0, 14); PROF.done = 1; saveProf(); $('welcome').hidden = true; refreshMenu(); });
+
 const pb = document.createElement('button'); pb.type = 'button'; pb.setAttribute('aria-label', 'Pauza');
 pb.style.cssText = 'position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);width:38px;height:34px;border-radius:10px;border:0;background:rgba(10,18,34,.72);display:grid;place-items:center;padding:0;z-index:5';
 pb.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="#efe3c8"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="#efe3c8"/></svg>';
 pb.addEventListener('click', pauseGame); $('hud').appendChild(pb);
 
-resize(); setupComposer(); resize(); buildCars(); applySteerUI();
+/* ---------- PWA: o'rnatish ---------- */
+let deferredPrompt = null;
+const isStandalone = () => (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function refreshInstall() { $('mInstall').hidden = isStandalone(); }
+function showInstallHelp() {
+  $('instSteps').innerHTML = isIOS
+    ? "<li>Safari pastidagi <b>Ulashish</b> tugmasini bosing.</li><li><b>Bosh ekranga qo'shish</b> ni tanlang.</li><li><b>Qo'shish</b> ni bosing. O'yin logotipi bosh ekranda paydo bo'ladi.</li><li>Safari'da ochilmagan bo'lsa, havolani Safari'da oching.</li>"
+    : "<li>Brauzer menyusini (<b>⋮</b>) oching.</li><li><b>Ilovani o'rnatish</b> yoki <b>Bosh ekranga qo'shish</b> ni tanlang.</li><li><b>O'rnatish</b> ni bosing. O'yin logotipi bosh ekranda paydo bo'ladi.</li>";
+  $('install').hidden = false;
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; refreshInstall(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; refreshInstall(); say("O'yin o'rnatildi. Bosh ekrandan oching", 'good'); });
+$('mInstall').addEventListener('click', async () => {
+  ui();
+  if (deferredPrompt) { const dp = deferredPrompt; deferredPrompt = null; try { dp.prompt(); await dp.userChoice; } catch (_) {} refreshInstall(); }
+  else showInstallHelp();
+});
+$('instOk').addEventListener('click', () => { ui(); $('install').hidden = true; });
+refreshInstall();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ---------- boot ---------- */
+const TIPS = ["Yashil doira: yo'lovchini oling, sariq doira: manzil.", "Piyodani urmang: politsiya darrov quvadi.", "Qizil chiroqda to'xtang, jarimadan qochasiz.", "Nitro shkalasi tugasa, bir oz kuting.", "Pulga garajdan yangi mashina oling.", "Qo'l tormozi bilan burilishda drift qiling."];
+let tipI = 0;
+function bootP(p) { $('bootBar').style.width = Math.round(p * 100) + '%'; }
+$('bootTip').textContent = TIPS[0]; bootP(0.08);
+const tipTimer = setInterval(() => { $('bootTip').textContent = TIPS[++tipI % TIPS.length]; }, 2200);
+function finishBoot() {
+  clearInterval(tipTimer); $('boot').classList.add('out'); setTimeout(() => { $('boot').hidden = true; }, 450);
+  refreshMenu(); if (!PROF.done) showWelcome();
+}
+
+applyGfx(); applySteerUI(); applyUI(); applyAudio(); refreshMenu();
 pl.x = 3 * P - 4; pl.z = 3 * P + 24; camYaw = 0;
-$('go').disabled = true; $('go').textContent = 'Yuklanmoqda...';
 requestAnimationFrame(frame);
-loadModels().then(() => { init(); $('go').disabled = false; $('go').textContent = "O'yinni boshlash"; });
+loadModels().then(() => { bootP(0.7); setTimeout(() => { init(); bootP(1); setTimeout(finishBoot, 350); }, 40); });
 })();
 </script>
 
