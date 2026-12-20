@@ -304,9 +304,9 @@ h2{margin:20px 0 10px;font:700 11px var(--f-display);letter-spacing:.12em;text-t
 @media (orientation:portrait){#offer{top:calc(env(safe-area-inset-top,0px) + 200px)}}
 .btabs{display:flex;gap:6px;flex-wrap:wrap}
 #bBody{display:flex;flex-direction:column;gap:9px}
-.act,.bcur{display:flex;gap:10px;align-items:center;padding:11px;border-radius:14px;border:1.5px solid rgba(239,227,200,.16);background:rgba(10,22,44,.62)}
-.act .at{flex:1;min-width:0}.act b,.bcur b{display:block;font:700 13.5px var(--f-display)}
-.act small{display:block;font-size:11px;line-height:1.35;opacity:.75;margin-top:2px}.act small.ex{color:var(--cash);opacity:1}
+.bact,.bcur{display:flex;gap:10px;align-items:center;padding:11px;border-radius:14px;border:1.5px solid rgba(239,227,200,.16);background:rgba(10,22,44,.62)}
+.bact .at{flex:1;min-width:0}.bact b,.bcur b{display:block;font:700 13.5px var(--f-display)}
+.bact small{display:block;font-size:11px;line-height:1.35;opacity:.75;margin-top:2px}.bact small.ex{color:var(--cash);opacity:1}
 .btn.sm{padding:10px 13px;font-size:12px;flex:none}
 .bcur{flex-direction:column;align-items:stretch;border-color:var(--saffron)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -1577,7 +1577,7 @@ function lightsOn(v, on) {
 /* ---------- haqiqiy .glb modellar: tayyorlash (geometriyani o'yin koordinatalariga pishirish, g'ildirak va rulni ajratish) ---------- */
 const GLBX = {
   /* cobalt: oldindan tayyorlangan (o'yin koordinatalarida) */
-  cobalt: { pre: true, eye: [0.292, 1.351, 0.119] },
+  cobalt: { pre: true, eye: [0.292, 1.2, 0.0] },
   /* damas: model koordinatalari (Y tepaga, old tomon -X, chap tomon +Z) */
   damas: {
     tires: 2940, hubs: 20568, steer: 4084,
@@ -3148,7 +3148,7 @@ function boardRender() {
       if (a.type === 'race') { const p = rPar(ROUTES[a.route]); ex = 'Uzunlik ' + Math.round(p.L) + ' m · oltin ' + mmss0(p.g) + (BEST['r' + a.route] ? ' · rekordingiz ' + mmss(BEST['r' + a.route]) : ''); }
       else if (a.type === 'trial') ex = BEST.trial ? 'Rekord: ' + BEST.trial + ' ta nuqta' : 'Mukofot: nuqta uchun 12 000';
       else if (a.type === 'deliv') ex = "Mukofot 70 000 so'mdan";
-      h += '<div class="act"><span class="at"><b>' + a.name + '</b><small>' + a.desc + '</small>' + (ex ? '<small class="ex">' + ex + '</small>' : '') + '</span><button class="btn main sm" data-a="go:' + a.id + '" type="button">Boshlash</button></div>';
+      h += '<div class="bact"><span class="at"><b>' + a.name + '</b><small>' + a.desc + '</small>' + (ex ? '<small class="ex">' + ex + '</small>' : '') + '</span><button class="btn main sm" data-a="go:' + a.id + '" type="button">Boshlash</button></div>';
     });
     h += '<p class="dnote">Hech narsa tanlanmasa, taksi buyurtmalari avtomatik chiqaveradi.</p>';
   } else if (BOARD.tab === 'day') h += V16.dailyHTML();
