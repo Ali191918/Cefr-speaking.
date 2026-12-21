@@ -1307,7 +1307,9 @@ function wheelGeo(r, wid) {
   return (wgCache[k] = { t, rm, hub, ring });
 }
 const GLBS = {};
+var EXTRA = {};
 function makeCar(model, color, police, hq) {
+  if (EXTRA[model]) return EXTRA[model](color);
   const M = MODELS[model] || MODELS.cobalt, W = M.W, g = new T.Group(), body = new T.Group(); g.add(body);
   const gk = hq ? model : model + '_lo';
   if (GLBS[gk]) { try {
@@ -1534,7 +1536,7 @@ function buildInterior(v) {
   ud.int = { group: g, wheel: wi, hb: hbg, cl, I };
   return ud.int;
 }
-function ensureInterior(v) { const ud = v.g.userData; if (!ud.body || ud.model === 'bus') return null; return ud.int || buildInterior(v); }
+function ensureInterior(v) { const ud = v.g.userData; if (!ud.body || ud.model === 'bus' || ud.noInt) return null; return ud.int || buildInterior(v); }
 function setCockpit(v, on) {
   const ud = v.g.userData; if (!ud.body) return;
   if (ud.glb) { if (ud.paint) ud.paint.forEach(m => { m.castShadow = !on; }); if (!on) { setHeads(ud, ud.lit !== false); } return; }
@@ -1710,7 +1712,7 @@ function animVeh(v, dt) {
   const acc = (v.speed - (v.ps == null ? v.speed : v.ps)) / dt; v.ps = v.speed;
   v.pa = (v.pa || 0) + (clamp(-acc * 0.0035, -0.045, 0.045) - (v.pa || 0)) * Math.min(1, 6 * dt);
   v.rl = (v.rl || 0) + (clamp(-dh * Math.abs(v.speed) * 0.0035, -0.06, 0.06) - (v.rl || 0)) * Math.min(1, 6 * dt);
-  ud.body.rotation.x = v.pa; ud.body.rotation.z = v.rl;
+  ud.body.rotation.x = v.pa; ud.body.rotation.z = v.rl * (ud.leanK || 1);
   if (ud.tail) {
     const hid = v === cpV, lit = ud.lit !== false, br = lit && (v === cur ? ((inp.B && v.speed > 0.5) || inp.H) : acc < -3.5);
     ud.tail.emissiveIntensity = br ? 8 : lit ? 2.4 : 0.5;
@@ -1751,8 +1753,9 @@ function laneStart(v) {
 }
 const TCOLS = [0xf4f4f0, 0xf4f4f0, 0xf4f4f0, 0xf4f4f0, 0xb9bfc7, 0xb9bfc7, 0x20252d, 0x3a4150, 0x2a5aa8, 0xb23a35];
 function spawnTraffic() {
-  const r = Math.random(), kind = r < 0.55 ? 'sedan' : r < 0.75 ? 'van' : r < 0.9 ? 'suv' : 'bus';
-  const v = newVeh(kind, kind === 'bus' ? 0x2f6fc4 : pick(TCOLS), 'traffic', { cruise: rnd(9, 15), model: kind === 'sedan' ? pick(['cobalt', 'nexia']) : undefined });
+  const r = Math.random(), kind = r < 0.5 ? 'sedan' : r < 0.68 ? 'van' : r < 0.82 ? 'suv' : r < 0.88 ? 'bus' : r < 0.93 ? 'pickup' : r < 0.97 ? 'truck' : 'bike';
+  const XM = { pickup: 'labo', truck: 'yuk', bike: 'moto' };
+  const v = newVeh(kind, kind === 'bus' ? 0x2f6fc4 : pick(TCOLS), 'traffic', { cruise: rnd(9, 15), model: kind === 'sedan' ? pick(['cobalt', 'nexia']) : XM[kind] });
   if (!laneStart(v)) { removeVeh(v); return null; }
   v.speed = v.cruise; place(v); return v;
 }
@@ -1976,7 +1979,7 @@ function renderStars() {
   for (let i = 0; i < 5; i++) s[i].classList.toggle('on', i < wanted);
   $('stars').classList.toggle('evade', wanted > 0 && evadeT > 0);
 }
-function policeCount() { let c = 0; for (const v of vehs) if (v.police) c++; return c; }
+function policeCount() { let c = 0; for (const v of vehs) if (v.police && !v.rb) c++; return c; }
 
 /* ---------- missions ---------- */
 let mission = null, mTimer = 0, markerPickup = null, missionWait = 0, saveT = 10;
@@ -2048,13 +2051,15 @@ function drawMini() {
     if (v === cur) continue; const dx = (v.x - pl.x) * sc, dz = (v.z - pl.z) * sc; if (Math.abs(dx) > S / 2 || Math.abs(dz) > S / 2) continue;
     if (v.police) { c.fillStyle = Math.sin(time * 10) > 0 ? '#ff3b3b' : '#3b6bff'; c.fillRect(S / 2 + dx - 5, S / 2 + dz - 5, 10, 10); }
   }
-  const mk = (x, z, col) => {
+  const mk = (x, z, col, ic) => {
     let dx = (x - pl.x) * sc, dz = (z - pl.z) * sc; const d = Math.hypot(dx, dz), lim = S / 2 - 12;
     if (d > lim) { dx *= lim / d; dz *= lim / d; }
-    c.fillStyle = col; c.beginPath(); c.arc(S / 2 + dx, S / 2 + dz, 8, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = col; c.beginPath(); c.arc(S / 2 + dx, S / 2 + dz, ic ? 11 : 8, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+    if (ic) { c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(ic, S / 2 + dx, S / 2 + dz + 1); }
   };
-  if (mission) mk(mission.i * P, mission.j * P, mission.stage === 'pickup' ? '#34c77b' : '#f4b014');
+  if (mission) mk(mission.i * P, mission.j * P, mission.stage === 'pickup' ? '#34c77b' : '#f4b014', mission.stage === 'pickup' ? '\u{1F695}' : '\u{1F3C1}');
   try { V16.mini(mk); } catch (_) {}
+  try { V21.mini(mk); } catch (_) {}
   try { V19.mini(mk); } catch (_) {}
   c.save(); c.translate(S / 2, S / 2); c.rotate(Math.PI - pl.h); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, -11); c.lineTo(8, 9); c.lineTo(0, 5); c.lineTo(-8, 9); c.closePath(); c.fill(); c.restore();
 }
@@ -2116,11 +2121,11 @@ function exitVeh() {
 }
 function tryAction() {
   if (pl.anim) return;
-  if (pl.foot && V19.cloth()) return;
+  if (pl.foot && (V19.cloth() || V21.act())) return;
   if (!pl.foot) { if (Math.hypot(cur.vx, cur.vz) < 6) exitVeh(); else say('Avval sekinlashing', 'bad'); return; }
   let best = null, bd = 5.5;
   for (const v of vehs) { if (v.dead) continue; const d = Math.hypot(v.x - pl.x, v.z - pl.z) - v.l * 0.25; if (d < bd) { bd = d; best = v; } }
-  if (!best) { say('Yaqinda mashina yo\'q', ''); return; }
+  if (!best) { if (!V21.talk()) say('Yaqinda mashina yo\'q', ''); return; }
   const stolen = best.ai === 'traffic' || best.ai === 'police';
   if (best.hp <= 0) { say('Bu mashina ishdan chiqqan', 'bad'); return; }
   if (stolen) {
@@ -2140,7 +2145,7 @@ function updatePlayer(dt) {
     if (!joyOn && kT) camYaw -= kT * 2.4 * dt;
     let jx = joyOn ? joyX : 0, jy = joyOn ? joyY : kM;
     const jl = Math.hypot(jx, jy); if (jl > 1) { jx /= jl; jy /= jl; }
-    const mv = Math.min(1, Math.hypot(jx, jy)), sp = (inp.H ? 8 : 5 * (0.45 + 0.55 * mv)) * V20.spd();
+    const mv = Math.min(1, Math.hypot(jx, jy)), sp = inp.H ? 8 : 5 * (0.45 + 0.55 * mv);
     const cfx = Math.sin(camYaw), cfz = Math.cos(camYaw), crx = -cfz, crz = cfx;
     const dx = cfx * jy + crx * jx, dz = cfz * jy + crz * jx;
     if (mv > 0.08) { const th = Math.atan2(dx, dz); pl.h += wrap(th - pl.h) * Math.min(1, 12 * dt); }
@@ -2429,7 +2434,7 @@ function update(dt) {
     // police logic
     if (pl && wanted > 0) {
       let near = 1e9; for (const v of vehs) if (v.police) near = Math.min(near, Math.hypot(v.x - pl.x, v.z - pl.z));
-      if (near > 75) { evadeT += dt; if (evadeT > 10) { evadeT = 0; setWanted(wanted - 1); if (!wanted) { ST.evaded++; V16.evt('evade', 1); say('Siz politsiyadan qutuldingiz', 'good'); } } }
+      if (near > 75 && !V21.heli()) { evadeT += dt; if (evadeT > 10) { evadeT = 0; setWanted(wanted - 1); if (!wanted) { ST.evaded++; V16.evt('evade', 1); say('Siz politsiyadan qutuldingiz', 'good'); } } }
       else if (evadeT > 0) evadeT = 0;
       renderStars();
       const slow = pl.foot ? true : Math.abs(pl.speed) < 5;
@@ -2446,7 +2451,7 @@ function update(dt) {
     updateMission(dt);
     try { V16.update(dt); } catch (e) { V16.err = e; }
     try { V19.update(dt); } catch (e) { V19.err = e; }
-    try { V20.update(dt); } catch (e) { V20.err = e; }
+    try { V21.update(dt); } catch (e) { V21.err = e; }
     GH += (groundAt(pl.x, pl.z) - GH) * Math.min(1, 8 * dt);
     hudT -= dt;
     if (hudT <= 0) {
@@ -2519,7 +2524,7 @@ function startGame() {
   if (cur) { cur.ai = 'parked'; }
   const old = vehs.filter(v => v.name); old.forEach(removeVeh);
   const col = PROF.col > 0 && PALETTE[PROF.col] ? PALETTE[PROF.col] : carDef.color;
-  const v = newVeh(carDef.kind, col, 'player', Object.assign({}, V16.stats(carDef), { name: carDef.name, model: carDef.id })); v.tn = tuneOf(carDef.id).n | 0; try { V16.reset(); V19.reset(); V20.reset(); GH = 0; V16.envNow(); } catch (_) {}
+  const v = newVeh(carDef.kind, col, 'player', Object.assign({}, V16.stats(carDef), { name: carDef.name, model: carDef.id })); v.tn = tuneOf(carDef.id).n | 0; try { V16.reset(); V19.reset(); V21.reset(); GH = 0; V16.envNow(); } catch (_) {}
   v.x = 3 * P - 4; v.z = 3 * P + 24; v.h = 0; v.d = 1; v.ni = 3; v.nj = 4; place(v);
   for (const o of vehs) if (o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 18) { o.x += 40; o.z += 40; place(o); }
   cur = null; enterVeh(v); camYaw = 0; wanted = 0; evadeT = 0; bustT = 0; deadT = 0; nitro = 100; camMode = SET.cam; fpsWarm = 0;
@@ -3207,10 +3212,10 @@ function actHud(force) {
 }
 V16.mini = mk => {
   const A = ACT;
-  if (A.on && A.wp && A.wp[A.i]) mk(A.wp[A.i].x, A.wp[A.i].z, '#2fd0ff');
-  if (A.on && A.rival) mk(A.rival.x, A.rival.z, '#ff7a1a');
-  if (A.on && A.veh) mk(A.veh.x, A.veh.z, '#ff3b3b');
-  if (ACC) mk(ACC.x, ACC.z, '#ffb020');
+  if (A.on && A.wp && A.wp[A.i]) mk(A.wp[A.i].x, A.wp[A.i].z, '#2fd0ff', '\u{1F3C1}');
+  if (A.on && A.rival) mk(A.rival.x, A.rival.z, '#ff7a1a', '\u{1F3CE}');
+  if (A.on && A.veh) mk(A.veh.x, A.veh.z, '#ff3b3b', '\u{1F3AF}');
+  if (ACC) mk(ACC.x, ACC.z, '#ffb020', '\u26A0');
 };
 
 /* ===== 6. tasodifiy voqealar ===== */
@@ -3473,10 +3478,10 @@ const V19 = (() => {
   }
   /* ---- shaxobchalar ---- */
   const KIND = {
-    fuel: { col: 0xff8a1f, hex: '#ff8a1f', txt: 'YOQILG\u2018I', mk: '#ff8a1f' },
-    repair: { col: 0x4aa3ff, hex: '#2f7fd6', txt: 'TA\u2019MIR', mk: '#4aa3ff' },
-    spray: { col: 0x34c77b, hex: '#1f9a5a', txt: 'BO\u2018YOQ', mk: '#34c77b' },
-    cloth: { col: 0xd86bff, hex: '#a443d8', txt: 'KIYIM', mk: '#d86bff' }
+    fuel: { col: 0xff8a1f, hex: '#ff8a1f', txt: 'YOQILG\u2018I', mk: '#ff8a1f', ic: '\u26FD' },
+    repair: { col: 0x4aa3ff, hex: '#2f7fd6', txt: 'TA\u2019MIR', mk: '#4aa3ff', ic: '\u{1F527}' },
+    spray: { col: 0x34c77b, hex: '#1f9a5a', txt: 'BO\u2018YOQ', mk: '#34c77b', ic: '\u{1F3A8}' },
+    cloth: { col: 0xd86bff, hex: '#a443d8', txt: 'KIYIM', mk: '#d86bff', ic: '\u{1F455}' }
   };
   function signTex(k) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
@@ -3560,12 +3565,11 @@ const V19 = (() => {
       c.stroke();
     },
     mini(mk) {
-      for (const p of POI) { if (Math.hypot(p.x - pl.x, p.z - pl.z) < 260) mk(p.x, p.z, KIND[p.kind].mk); }
-      if (pl.x > SIZE) mk(W_SX[W_LAST], W_SZ[W_LAST], '#ffd54a'); else mk(528, 240, '#9fe0b0');
+      for (const p of POI) { if (Math.hypot(p.x - pl.x, p.z - pl.z) < 260) mk(p.x, p.z, KIND[p.kind].mk, KIND[p.kind].ic); }
+      if (pl.x > SIZE) mk(W_SX[W_LAST], W_SZ[W_LAST], '#ffd54a', '\u26F0'); else mk(528, 240, '#3fae7a', '\u{1F6E3}');
     },
     paint(o) { paint(o); }, restore() { paint(OUTFITS[S.idx % OUTFITS.length]); },
     cloth() {
-      if (typeof V20 !== 'undefined' && V20.isOn()) { say("Ali sehrgar kiyimida. Do'kon kerak emas", 'info'); return true; }
       for (const p of POI) if (p.kind === 'cloth' && Math.hypot(p.x - pl.x, p.z - pl.z) < 7) {
         if (money < 15000) { say("Yangi kiyim 15 000 so'm", 'bad'); return true; }
         spend(15000); S.idx = (S.idx + 1) % OUTFITS.length; applyOutfit(S.idx); store.set('tt3-outfit', S.idx); say('Yangi kiyim. -15 000 so\u2018m', 'good'); return true;
@@ -3607,175 +3611,203 @@ const V19 = (() => {
 })();
 V19.build();
 
-/* ===== v20: "Ali" akkaunti uchun original sehrgar qahramon (kesuvchi to'lqin, sakrash, qora gumbaz) ===== */
-const V20 = (() => {
-  const S = { on: false, cd: [0, 0, 0], fx: [], rings: [], waves: [], lines: [], dome: null, gear: null, aura: null, apos: null, pose: 0, ft: 0, welcomed: false };
-  const CDM = [2.2, 1.4, 24];
-  const isAli = () => (PROF.name || '').trim().toLowerCase() === 'ali';
-  const sprMat = {};
-  function sm(key) {
-    if (sprMat[key]) return sprMat[key];
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    const col = { cy: '140,230,255', vi: '170,120,255', wh: '255,255,255' }[key];
-    gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.35, 'rgba(' + col + ',.55)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    return (sprMat[key] = new T.SpriteMaterial({ map: new T.CanvasTexture(c), blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+Object.assign(DIMS, { bicycle: { w: 0.6, l: 1.8, m: 0.2 }, bike: { w: 0.8, l: 2.1, m: 0.4 }, pickup: { w: 1.85, l: 5.0, m: 1.4 }, truck: { w: 2.4, l: 7.8, m: 3 } });
+CARS.push(
+  { id: 'velo', name: 'Velosiped', kind: 'bicycle', color: 0x2f9e5a, max: 9, acc: 5, steer: 2.6, note: 'Arzon va sekin, shahar sayri uchun', price: 15000 },
+  { id: 'moto', name: 'Motsikl', kind: 'bike', color: 0xd9352c, max: 48, acc: 20, steer: 2.5, note: 'Juda tez, lekin himoyasiz', price: 250000 },
+  { id: 'labo', name: 'Labo', kind: 'pickup', color: 0xe8e6dc, max: 33, acc: 12, steer: 1.75, note: 'Yuk kuzovli, mustahkam', price: 600000 },
+  { id: 'yuk', name: 'Yuk mashinasi', kind: 'truck', color: 0x2f6fc4, max: 28, acc: 8, steer: 1.4, note: "Og'ir va kuchli. Yuk tashish ishi bor", price: 1200000 },
+  { id: 'bus', name: 'Avtobus', kind: 'bus', color: 0x2f6fc4, max: 24, acc: 7, steer: 1.3, note: "Eng katta transport. Marshrut ishi bor", price: 2000000 }
+);
+RNG.max = [6, 50]; RNG.acc = [4, 20]; RNG.steer = [1.2, 2.7];
+
+/* ===== v21: yangi transport (velosiped, motsikl, labo, yuk mashinasi, avtobus), politsiya to'siqlari va vertolyoti, do'kon, uy-joy, marshrut ishlari, suhbat ===== */
+const V21 = (() => {
+  const S = { rb: [], rbT: 6, heli: null, heliOn: false, ha: 0, hint: 0, inc: 0, homes: store.get('tt3-homes', []), pois: [], job: null, jobT: 0, jobMk: null, shopCd: {}, hideCd: 0, talkCd: 0 };
+  /* ---- transport modellari ---- */
+  const cyl = (r, w) => { const k = 'cy' + r + '|' + w; return geoCache[k] || (geoCache[k] = new T.CylinderGeometry(r, r, w, 16)); };
+  const bx = (g, w, h, l, c, x, y, z, basic) => { const m = new T.Mesh(boxG(w, h, l), basic ? bmat(c) : mat(c)); m.position.set(x, y, z); if (!basic) m.castShadow = true; g.add(m); return m; };
+  function wheel(g, ws, r, wid, x, y, z, front) {
+    const piv = new T.Group(); piv.position.set(x, y, z); const spin = new T.Group(); piv.add(spin);
+    const t = new T.Mesh(cyl(r, wid), tireM); t.rotation.z = Math.PI / 2; spin.add(t);
+    const rm = new T.Mesh(cyl(r * 0.58, wid + 0.012), rimM); rm.rotation.z = Math.PI / 2; spin.add(rm);
+    const sp = new T.Mesh(boxG(wid + 0.03, r * 1.1, 0.06), trimM); spin.add(sp);
+    g.add(piv); ws.push({ piv, spin, front });
   }
-  function burst(x, y, z, n, key, spd, life, size, up) {
-    for (let i = 0; i < n && S.fx.length < 150; i++) {
-      const s = new T.Sprite(sm(key)); s.position.set(x, y, z); const a = Math.random() * 6.283, e = (Math.random() - 0.3) * 1.2, k = spd * (0.4 + Math.random() * 0.8);
-      scene.add(s); S.fx.push({ s, vx: Math.cos(a) * k, vy: Math.sin(e) * k + (up || 0), vz: Math.sin(a) * k, l: life * (0.6 + Math.random() * 0.6), m: life, z0: size * (0.6 + Math.random() * 0.8) });
+  function shell(model, L, W, wr, fs) {
+    const g = new T.Group(), body = new T.Group(); g.add(body);
+    const M = { L, W, wr, fs, wz: [fs * 0.6, -fs * 0.6], roof: [1.5, 0], doors: [], hl: [0.5, 0.6], tl: [0.5, 0.6], plateY: 0.5, cw: 0.8 };
+    const bl = new T.Mesh(blobGeo, blobMat); bl.rotation.x = -Math.PI / 2; bl.scale.set(W * 1.6, L * 1.2, 1); bl.position.y = 0.06; g.add(bl);
+    return { g, body, M, ws: [] };
+  }
+  function fin(s, model, extra) { s.g.userData = Object.assign({ body: s.body, wheels: s.ws, M: s.M, model, noInt: true, lit: true }, extra || {}); return s.g; }
+  EXTRA.labo = (color) => {
+    const s = shell('labo', 5.0, 1.85, 0.36, 2.5), b = s.body, g = s.g;
+    bx(b, 1.8, 0.45, 4.9, 0x222428, 0, 0.55, 0); bx(b, 1.82, 0.6, 1.95, color, 0, 0.98, 1.05); bx(b, 1.72, 0.42, 1.4, 0x16222c, 0, 1.5, 0.9); bx(b, 1.76, 0.07, 1.5, color, 0, 1.74, 0.9);
+    bx(b, 1.82, 0.5, 0.8, color, 0, 0.85, 2.08); bx(b, 1.86, 0.18, 0.15, 0x1a1c20, 0, 0.5, 2.5); bx(b, 1.78, 0.1, 2.4, 0x2b2e33, 0, 0.84, -1.2);
+    for (const sx of [-1, 1]) { bx(b, 0.08, 0.5, 2.4, color, sx * 0.86, 1.1, -1.2); bx(b, 0.28, 0.14, 0.06, 0xfff1c8, sx * 0.65, 0.95, 2.5, true); bx(b, 0.2, 0.14, 0.05, 0xd21a10, sx * 0.8, 0.95, -2.46, true); }
+    bx(b, 1.78, 0.5, 0.08, color, 0, 1.1, -2.44); bx(b, 1.78, 0.55, 0.08, color, 0, 1.12, 0.0);
+    for (const sx of [-1, 1]) { wheel(g, s.ws, 0.36, 0.25, sx * 0.88, 0.36, 1.55, true); wheel(g, s.ws, 0.36, 0.25, sx * 0.88, 0.36, -1.45, false); }
+    return fin(s, 'labo');
+  };
+  EXTRA.yuk = (color) => {
+    const s = shell('yuk', 7.8, 2.4, 0.5, 3.9), b = s.body, g = s.g; s.M.roof = [2.6, 2.6];
+    bx(b, 2.2, 0.5, 7.6, 0x222428, 0, 0.75, 0); bx(b, 2.3, 1.5, 2.1, color, 0, 1.75, 2.6); bx(b, 2.1, 0.7, 0.06, 0x16222c, 0, 2.1, 3.66); bx(b, 2.3, 0.12, 2.1, color, 0, 2.56, 2.6); bx(b, 1.6, 0.5, 0.06, 0x1a1c20, 0, 1.25, 3.67);
+    bx(b, 2.4, 2.5, 4.8, 0xe9e7df, 0, 2.3, -1.4); bx(b, 2.42, 0.3, 4.82, color, 0, 1.45, -1.4);
+    for (const sx of [-1, 1]) { bx(b, 0.3, 0.16, 0.06, 0xfff1c8, sx * 0.85, 0.95, 3.68, true); bx(b, 0.22, 0.16, 0.05, 0xd21a10, sx * 1.0, 1.0, -3.82, true); }
+    for (const sx of [-1, 1]) { wheel(g, s.ws, 0.5, 0.35, sx * 1.1, 0.5, 2.6, true); wheel(g, s.ws, 0.5, 0.35, sx * 1.1, 0.5, -1.2, false); wheel(g, s.ws, 0.5, 0.35, sx * 1.1, 0.5, -2.5, false); }
+    return fin(s, 'yuk');
+  };
+  EXTRA.moto = (color) => {
+    const s = shell('moto', 2.1, 0.8, 0.33, 1.0), b = s.body, g = s.g;
+    bx(b, 0.16, 0.3, 1.0, 0x222428, 0, 0.6, 0); bx(b, 0.3, 0.24, 0.5, color, 0, 0.88, 0.28); bx(b, 0.28, 0.12, 0.6, 0x1a1a1d, 0, 0.82, -0.35); bx(b, 0.3, 0.28, 0.35, 0x555a62, 0, 0.42, 0);
+    const fk = bx(b, 0.06, 0.6, 0.06, 0x8a8f98, 0, 0.62, 0.74); fk.rotation.x = -0.3; bx(b, 0.62, 0.05, 0.05, 0x15171a, 0, 1.0, 0.62); bx(b, 0.2, 0.2, 0.1, 0xfff1c8, 0, 0.9, 0.86, true); bx(b, 0.18, 0.1, 0.05, 0xd21a10, 0, 0.85, -0.7, true); bx(b, 0.08, 0.08, 0.5, 0xb9bcc2, -0.2, 0.35, -0.5);
+    wheel(g, s.ws, 0.33, 0.14, 0, 0.33, 0.72, true); wheel(g, s.ws, 0.33, 0.16, 0, 0.33, -0.7, false);
+    const r = makePed(0x1d1f26, 0x23262d, 0xe0b08c, 0xd9352c, true); sitPose(r, 1); r.userData.armL.rotation.x = r.userData.armR.rotation.x = -1.2; r.scale.setScalar(0.96); r.position.set(0, -0.02, -0.28); b.add(r);
+    return fin(s, 'moto', { leanK: 9, rider: r });
+  };
+  EXTRA.velo = (color) => {
+    const s = shell('velo', 1.8, 0.6, 0.34, 0.9), b = s.body, g = s.g;
+    bx(b, 0.05, 0.05, 0.95, color, 0, 0.62, 0.0); const d1 = bx(b, 0.05, 0.6, 0.05, color, 0, 0.55, 0.3); d1.rotation.x = 0.35; const d2 = bx(b, 0.05, 0.6, 0.05, color, 0, 0.58, -0.25); d2.rotation.x = -0.3;
+    bx(b, 0.22, 0.05, 0.3, 0x15171a, 0, 0.9, -0.35); bx(b, 0.5, 0.04, 0.04, 0x15171a, 0, 1.02, 0.55); const fk = bx(b, 0.04, 0.62, 0.04, 0x8a8f98, 0, 0.66, 0.6); fk.rotation.x = -0.25;
+    wheel(g, s.ws, 0.34, 0.06, 0, 0.34, 0.58, true); wheel(g, s.ws, 0.34, 0.06, 0, 0.34, -0.55, false);
+    const r = makePed(0x2f9e5a, 0x232a3a, 0xe0b08c, 0x20252d, true); sitPose(r, 1); r.userData.armL.rotation.x = r.userData.armR.rotation.x = -1.3; r.scale.setScalar(0.96); r.position.set(0, -0.12, -0.32); b.add(r);
+    return fin(s, 'velo', { leanK: 10, rider: r });
+  };
+  /* ---- vertolyot ---- */
+  function buildHeli() {
+    const g = new T.Group(), dk = mat(0x1f2430);
+    const bd = new T.Mesh(new T.SphereGeometry(1.3, 12, 8), dk); bd.scale.set(1, 0.85, 1.7); g.add(bd);
+    bx(g, 0.28, 0.28, 3.6, 0x1f2430, 0, 0.2, -3.3); bx(g, 0.1, 1.0, 0.5, 0x1f2430, 0, 0.7, -5.0);
+    const rot = new T.Group(); rot.position.y = 1.4; bx(rot, 8.5, 0.05, 0.35, 0x2a2d33, 0, 0, 0); bx(rot, 0.35, 0.05, 8.5, 0x2a2d33, 0, 0, 0); g.add(rot);
+    const red = new T.Mesh(new T.SphereGeometry(0.16, 6, 6), new T.MeshBasicMaterial({ color: 0xff2a2a })), blu = new T.Mesh(new T.SphereGeometry(0.16, 6, 6), new T.MeshBasicMaterial({ color: 0x3a6bff })); red.position.set(-0.6, -0.9, 0.8); blu.position.set(0.6, -0.9, 0.8); g.add(red); g.add(blu);
+    const beam = new T.Mesh(new T.ConeGeometry(5.5, 30, 18, 1, true), new T.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); beam.position.y = -15.5; g.add(beam);
+    g.visible = false; scene.add(g); return { g, rot, red, blu, beam };
+  }
+  /* ---- politsiya to'siqlari ---- */
+  const coneG = new T.ConeGeometry(0.3, 0.75, 8), coneM = new T.MeshLambertMaterial({ color: 0xff7a1a });
+  function spawnBlock() {
+    const a = pl.h, tx = pl.x + Math.sin(a) * 170, tz = pl.z + Math.cos(a) * 170, i = clamp(Math.round(tx / P), 1, N - 1), j = clamp(Math.round(tz / P), 1, N - 1);
+    if (Math.hypot(i * P - pl.x, j * P - pl.z) < 90 || pl.x > SIZE + 5) return false;
+    const ew = Math.abs(Math.sin(a)) > Math.abs(Math.cos(a)), sg = ew ? Math.sign(Math.sin(a)) || 1 : Math.sign(Math.cos(a)) || 1;
+    const bxp = ew ? i * P - sg * 20 : i * P, bzp = ew ? j * P : j * P - sg * 20, cars = [], extra = [];
+    for (const off of [-6.9, -2.3, 2.3, 6.9]) {
+      const v = newVeh('sedan', 0xf4f4f0, 'police', { model: 'cobalt', max: 38 }); v.x = ew ? bxp : bxp + off; v.z = ew ? bzp + off : bzp; v.h = ew ? 0 : Math.PI / 2; v.ai = 'parked'; v.chase = false; v.rb = true; place(v); cars.push(v);
+    }
+    for (let k = -3; k <= 3; k++) { const c = new T.Mesh(coneG, coneM); c.position.set(ew ? bxp - sg * 4 : bxp + k * 2.4, 0.38, ew ? bzp + k * 2.4 : bzp - sg * 4); scene.add(c); extra.push(c); }
+    S.rb.push({ cars, extra, t: 0 }); say("Politsiya yo'lni to'sdi! Aylanib o'ting", 'bad'); return true;
+  }
+  function clearBlock(r) { r.cars.forEach(removeVeh); r.extra.forEach(c => scene.remove(c)); }
+  /* ---- shaxobchalar, uylar, bekatlar ---- */
+  function sign(txt, hex) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = hex; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 118, 256, 10);
+    g.font = '800 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 66); return new T.CanvasTexture(c);
+  }
+  function addPOI(kind, x, z, txt, hex, col, o) {
+    const g = new T.Group(); g.position.set(x, groundAt(x, z), z);
+    const body = bx(g, 7, 3.4, 5, kind === 'home' ? 0xe8d7b4 : kind === 'shop' ? 0xd8e6d0 : 0xcfd3da, 0, 1.7, 3.5); if (kind === 'stop') { body.scale.set(0.5, 0.05, 0.6); body.position.y = 2.6; }
+    const sg = new T.Mesh(new T.PlaneGeometry(3.6, 1.8), new T.MeshBasicMaterial({ map: sign(txt, hex), side: T.DoubleSide })); sg.position.set(0, 5.2, 1.2); g.add(sg);
+    const pole = new T.Mesh(new T.CylinderGeometry(0.12, 0.15, 4.4, 6), mat(0x6c7078)); pole.position.set(0, 2.2, 1.2); g.add(pole); scene.add(g);
+    const mk = makeMarker(col); mk.position.set(x, groundAt(x, z), z); S.pois.push(Object.assign({ kind, x, z, mk, col, r: 6.5 }, o || {}));
+  }
+  function buildPOIs() {
+    [[1, 2], [4, 6], [7, 3], [2, 7]].forEach((a, k) => addPOI('shop', a[0] * P + 24, a[1] * P + 12.5, "DO'KON", '#c0392b', 0xff5a5a, { id: 's' + k }));
+    addPOI('home', 3 * P - 24, 1 * P - 12.5, 'KICHIK UY', '#2f6fd6', 0x4aa3ff, { id: 'h1', name: 'Kichik uy', price: 600000, inc: 6000 });
+    addPOI('home', 7 * P - 24, 2 * P - 12.5, 'VILLA', '#7a3fc8', 0xb08cff, { id: 'h2', name: 'Villa', price: 2500000, inc: 30000 });
+    [[1, 1], [5, 1], [7, 5], [3, 5], [1, 7], [5, 7]].forEach((a, k) => addPOI('stop', a[0] * P + 24, a[1] * P - 12.5, 'BEKAT', '#1f8a5a', 0x3fe0a0, { id: 'b' + k }));
+  }
+  const nearP = (kind, d) => { for (const p of S.pois) if ((!kind || p.kind === kind) && Math.hypot(p.x - pl.x, p.z - pl.z) < (d || 7)) return p; return null; };
+  function owned(id) { return S.homes.indexOf(id) >= 0; }
+  /* ---- marshrut ishi (avtobus, yuk mashinasi) ---- */
+  function jobNew(first) {
+    const bus = (cur && cur.kind) === 'bus';
+    for (let k = 0; k < 30; k++) {
+      let x, z;
+      if (bus) { const st = S.pois.filter(p => p.kind === 'stop'), p = st[ri(st.length)]; x = p.x; z = p.z; } else { x = (1 + ri(N - 1)) * P; z = (1 + ri(N - 1)) * P; }
+      const d = Math.hypot(x - pl.x, z - pl.z); if (d < 80 || d > 360) continue;
+      S.job = Object.assign(S.job || {}, { x, z, hold: 0, d, stage: first ? 0 : S.job.stage }); S.jobMk.position.set(x, groundAt(x, z), z); S.jobMk.visible = true; return;
     }
   }
-  function ring(x, y, z, col, r1, life, flat) {
-    const m = new T.Mesh(new T.RingGeometry(0.86, 1, 40), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
-    m.position.set(x, y, z); if (flat) m.rotation.x = -Math.PI / 2; else m.rotation.y = Math.random() * 3; scene.add(m); S.rings.push({ m, l: life, m0: life, r1 });
-  }
-  function snd(f0, f1, dur, gain, type) {
-    if (!actx || !soundOn) return;
-    try {
-      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = type || 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * VOL.s * VOL.m), t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.05);
-    } catch (_) { }
-  }
-  function flash(a) { const f = $('aliFlash'); if (!f) return; f.style.transition = 'none'; f.style.opacity = a; void f.offsetWidth; f.style.transition = 'opacity .6s'; f.style.opacity = 0; }
-  /* ---- ko'rinish ---- */
-  function buildGear() {
-    const g = new T.Group(), L = new T.MeshBasicMaterial({ color: 0x6fd8ff }), V = new T.MeshBasicMaterial({ color: 0x9a6cff });
-    const robe = new T.Mesh(new T.CylinderGeometry(0.21, 0.42, 0.9, 16, 1, true), new T.MeshLambertMaterial({ color: 0x141a46, side: T.DoubleSide })); robe.position.y = 0.62; g.add(robe);
-    const tr = new T.Mesh(new T.TorusGeometry(0.42, 0.02, 6, 28), L); tr.rotation.x = Math.PI / 2; tr.position.y = 0.18; g.add(tr);
-    const sash = new T.Mesh(new T.TorusGeometry(0.215, 0.035, 6, 18), V); sash.rotation.x = Math.PI / 2; sash.position.y = 1.0; g.add(sash);
-    const cape = new T.Mesh(new T.PlaneGeometry(0.5, 0.95), new T.MeshLambertMaterial({ color: 0x0c1030, side: T.DoubleSide })); cape.position.set(0, 1.0, -0.2); cape.rotation.x = 0.12; g.add(cape);
-    hero.add(g); S.gear = g;
-    const up = hero.userData.up, hy = 0.76, hm = mat(0xf4f6ff);
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, sp = new T.Mesh(new T.ConeGeometry(0.045, 0.24, 5), hm); sp.position.set(Math.cos(a) * 0.075, hy + 0.14, Math.sin(a) * 0.075 - 0.01); sp.rotation.x = Math.sin(a) * 0.7; sp.rotation.z = -Math.cos(a) * 0.7; up.add(sp); g.userData.sp = (g.userData.sp || []).concat(sp); }
-    for (const sx of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(0.02, 6, 6), new T.MeshBasicMaterial({ color: 0xd2b0ff })); e.position.set(sx * 0.04, hy + 0.02, 0.112); up.add(e); g.userData.sp.push(e); }
-    // aura
-    const N = 40, pos = new Float32Array(N * 3), geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
-    const au = new T.Points(geo, new T.PointsMaterial({ color: 0x9fdcff, size: 0.16, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false })); au.frustumCulled = false; hero.add(au); S.aura = au; S.apos = pos;
-  }
-  function look(on) {
-    if (on && !S.gear) buildGear();
-    if (S.gear) { S.gear.visible = on; S.gear.userData.sp.forEach(m => { m.visible = on; }); S.aura.visible = on; }
-    if (on) V19.paint([0x1a2058, 0x0f1228, 0xf4f6ff]); else V19.restore();
-  }
-  /* ---- tugmalar ---- */
-  function mkUI() {
-    if ($('skills')) return;
-    const st = document.createElement('style');
-    st.textContent = '#skills{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:row-reverse;gap:10px}#skills[hidden]{display:none}.sk{pointer-events:auto;touch-action:none;position:relative;overflow:hidden;width:66px;height:66px;border-radius:50%;border:2px solid #8feaff;background:rgba(14,10,40,.72);color:#dff6ff;font:800 9px var(--f-display);letter-spacing:.05em;display:grid;place-items:center;padding:0;box-shadow:0 0 14px rgba(120,200,255,.55)}.sk b{font-size:19px;line-height:1}.sk span{margin-top:-4px}.sk i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(5,4,20,.78);pointer-events:none}.sk.r{border-color:#555d80;box-shadow:none;color:#8d94b3}#sk3{border-color:#b08cff;box-shadow:0 0 14px rgba(160,110,255,.6)}#aliFlash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(150,110,255,.6) 60%,rgba(20,10,60,.4))}';
-    document.head.appendChild(st);
-    const d = document.createElement('div'); d.id = 'skills'; d.hidden = true;
-    d.innerHTML = '<button class="sk" id="sk1" type="button"><b>1</b><span>TO\u2018LQIN</span><i></i></button><button class="sk" id="sk2" type="button"><b>2</b><span>SAKRASH</span><i></i></button><button class="sk" id="sk3" type="button"><b>3</b><span>GUMBAZ</span><i></i></button>';
-    ($('hud') || document.body).appendChild(d);
-    const f = document.createElement('div'); f.id = 'aliFlash'; document.body.appendChild(f);
-    [slash, blink, domain].forEach((fn, i) => { $('sk' + (i + 1)).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); }); });
-    window.addEventListener('keydown', e => { if (e.repeat || mode !== 'play' || !S.on || (e.target && e.target.tagName === 'INPUT')) return; if (e.key === '1') slash(); else if (e.key === '2') blink(); else if (e.key === '3') domain(); });
-  }
-  const can = () => S.on && mode === 'play' && pl.foot && !pl.anim;
-  const pose = () => { S.pose = 0.3; };
-  /* ---- zarbalar ---- */
-  function hitVeh(v, key) {
-    if (v === cur || v.towing || v.hp <= 0) return false;
-    v.hp = 0; v.speed = 0; v.ai = 'parked'; v.chase = false; burst(v.x, 1.0, v.z, 14, key || 'cy', 7, 0.7, 1.1, 3); burst(v.x, 1.0, v.z, 6, 'wh', 4, 0.5, 1.6, 2);
-    setWanted(Math.max(wanted, 2)); return true;
-  }
-  function hitPedX(p) {
-    if (p.state === 'down') return false; p.state = 'down'; p.t = 5; p.g.rotation.x = -Math.PI / 2; p.g.position.y = 0.45; burst(p.x, 1.0, p.z, 6, 'vi', 4, 0.5, 0.8, 2); return true;
-  }
-  function slash() {
-    if (!can() || S.cd[0] > 0) return; S.cd[0] = CDM[0];
-    const h = pl.h, geo = new T.TorusGeometry(2.7, 0.16, 5, 30, Math.PI * 0.9); geo.rotateZ(Math.PI / 2 - Math.PI * 0.45); geo.rotateX(Math.PI / 2);
-    const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x8feaff, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
-    const m2 = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); m2.scale.set(0.96, 0.5, 0.96); m.add(m2);
-    m.position.set(pl.x + Math.sin(h) * 1.6, groundAt(pl.x, pl.z) + 1.2, pl.z + Math.cos(h) * 1.6); m.rotation.y = h; m.scale.set(1, 2.6, 1); scene.add(m);
-    S.waves.push({ m, x: m.position.x, z: m.position.z, h, d: 0, hit: new Set(), tt: 0 }); pose(); snd(900, 140, 0.35, 0.16); burst(m.position.x, 1.2, m.position.z, 16, 'cy', 6, 0.5, 1.0, 1);
-    shakeT = Math.max(shakeT, 0.12);
-  }
-  function blink() {
-    if (!can() || S.cd[1] > 0) return;
-    const h = pl.h, sx = Math.sin(h), cz = Math.cos(h); let d = 0;
-    for (let k = 1; k <= 12; k++) { if (pushStatic(pl.x + sx * 2 * k, pl.z + cz * 2 * k, 0.5)) break; d = 2 * k; }
-    if (d < 4) { say("Oldinda to'siq bor", 'info'); return; }
-    S.cd[1] = CDM[1]; const g0 = groundAt(pl.x, pl.z) + 0.5;
-    for (let k = 0; k <= 8; k++) burst(pl.x + sx * d * k / 8, g0 + 0.5, pl.z + cz * d * k / 8, 3, k % 2 ? 'cy' : 'vi', 1.2, 0.45, 1.5, 0.5);
-    ring(pl.x, g0, pl.z, 0x8feaff, 3.2, 0.4, true);
-    pl.x += sx * d; pl.z += cz * d; w19clamp(pl); ring(pl.x, groundAt(pl.x, pl.z) + 0.5, pl.z, 0xb49bff, 3.6, 0.45, true); burst(pl.x, 1, pl.z, 14, 'wh', 5, 0.5, 1.1, 1);
-    camera.fov += 16; camera.updateProjectionMatrix(); snd(300, 1400, 0.18, 0.12, 'triangle'); flash(0.25);
-  }
-  function domain() {
-    if (!can() || S.cd[2] > 0 || S.dome) return; S.cd[2] = CDM[2];
-    const g = new T.Group(), gy = groundAt(pl.x, pl.z); g.position.set(pl.x, gy, pl.z);
-    const shell = new T.Mesh(new T.SphereGeometry(1, 28, 18), new T.MeshBasicMaterial({ color: 0x07041c, transparent: true, opacity: 0, side: T.BackSide, depthWrite: false, fog: false }));
-    const wire = new T.Mesh(new T.IcosahedronGeometry(1, 2), new T.MeshBasicMaterial({ color: 0x8a5cff, wireframe: true, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
-    const rg = new T.Mesh(new T.RingGeometry(0.96, 1, 72), new T.MeshBasicMaterial({ color: 0x8feaff, transparent: true, opacity: 0.9, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false, fog: false })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.3;
-    g.add(shell); g.add(wire); g.add(rg); g.scale.setScalar(2); scene.add(g);
-    S.dome = { g, shell, wire, rg, t: 0, p: 0, p2: 0, x: pl.x, z: pl.z, R: 30 }; pose(); flash(0.9); shakeT = 0.5; snd(120, 40, 1.2, 0.3, 'sine'); snd(500, 60, 0.8, 0.12);
-    say('Qora gumbaz!', 'good');
-  }
-  function lineFx(x, y, z) {
-    const m = new T.Mesh(new T.PlaneGeometry(0.09, 7 + Math.random() * 6), new T.MeshBasicMaterial({ color: Math.random() < 0.5 ? 0xffffff : 0x9fe8ff, transparent: true, opacity: 1, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
-    m.position.set(x, y, z); m.rotation.set(0, Math.random() * 3.14, Math.random() * 3.14); scene.add(m); S.lines.push({ m, l: 0.2 });
-  }
-  /* ---- yangilash ---- */
-  function upd(dt) {
-    for (let i = 0; i < 3; i++) if (S.cd[i] > 0) S.cd[i] = Math.max(0, S.cd[i] - dt);
-    // effektlar
-    for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.l -= dt; if (f.l <= 0) { scene.remove(f.s); S.fx.splice(i, 1); continue; } f.s.position.x += f.vx * dt; f.s.position.y += f.vy * dt; f.s.position.z += f.vz * dt; f.vx *= 0.96; f.vz *= 0.96; const k = f.l / f.m; f.s.scale.setScalar(f.z0 * (0.2 + k)); }
-    for (let i = S.rings.length - 1; i >= 0; i--) { const r = S.rings[i]; r.l -= dt; if (r.l <= 0) { scene.remove(r.m); S.rings.splice(i, 1); continue; } const k = 1 - r.l / r.m0; r.m.scale.setScalar(0.3 + r.r1 * Math.sqrt(k)); r.m.material.opacity = 0.9 * (1 - k); }
-    for (let i = S.lines.length - 1; i >= 0; i--) { const r = S.lines[i]; r.l -= dt; if (r.l <= 0) { scene.remove(r.m); S.lines.splice(i, 1); continue; } r.m.material.opacity = r.l / 0.2; }
-    // to'lqinlar
-    for (let i = S.waves.length - 1; i >= 0; i--) {
-      const w = S.waves[i]; w.d += 58 * dt; w.tt += dt; const x = w.x + Math.sin(w.h) * w.d, z = w.z + Math.cos(w.h) * w.d;
-      w.m.position.x = x; w.m.position.z = z; w.m.position.y = groundAt(x, z) + 1.2; const sc = 1 + w.d / 40; w.m.scale.set(sc, 2.6 * sc, sc); w.m.material.opacity = 0.95 * (1 - w.d / 70);
-      if (w.tt > 0.03) { w.tt = 0; burst(x, w.m.position.y, z, 3, 'cy', 2, 0.35, 1.2, 0.5); }
-      for (const v of vehs) { if (w.hit.has(v)) continue; if (Math.hypot(v.x - x, v.z - z) < 3.8 + v.l * 0.3) { w.hit.add(v); hitVeh(v); shakeT = Math.max(shakeT, 0.2); snd(180, 50, 0.3, 0.2, 'square'); } }
-      for (const p of peds) { if (w.hit.has(p)) continue; if (Math.hypot(p.x - x, p.z - z) < 3.4) { w.hit.add(p); hitPedX(p); } }
-      const blocked = w.d > 12 && pushStatic(x, z, 1.5);
-      if (w.d > 62 || blocked) { burst(x, w.m.position.y, z, blocked ? 26 : 8, 'wh', 8, 0.6, 1.4, 2); if (blocked) ring(x, w.m.position.y, z, 0x8feaff, 5, 0.4, false); scene.remove(w.m); S.waves.splice(i, 1); }
-    }
-    // gumbaz
-    const D = S.dome;
-    if (D) {
-      D.t += dt; const grow = clamp(D.t / 0.6, 0, 1), e = 1 - Math.pow(1 - grow, 3), R = D.R * e + 2, fade = D.t > 5.4 ? clamp(1 - (D.t - 5.4) / 0.6, 0, 1) : 1;
-      D.g.scale.setScalar(Math.max(0.1, R * (D.t > 5.4 ? fade : 1))); D.g.rotation.y += dt * 0.6; D.shell.material.opacity = 0.62 * Math.min(1, D.t / 0.4) * fade; D.wire.material.opacity = 0.45 * (0.7 + 0.3 * Math.sin(D.t * 14)) * fade; D.rg.material.opacity = 0.9 * fade;
-      D.p += dt; D.p2 += dt; shakeT = Math.max(shakeT, 0.06);
-      while (D.p > 0.09 && D.t > 0.5 && D.t < 5.4) { D.p -= 0.09; const a = Math.random() * 6.283, r = Math.random() * D.R * 0.85; lineFx(D.x + Math.cos(a) * r, groundAt(D.x, D.z) + 1 + Math.random() * 4, D.z + Math.sin(a) * r); if (Math.random() < 0.5) burst(D.x + Math.cos(a) * r, 1.5, D.z + Math.sin(a) * r, 4, 'wh', 4, 0.4, 1.0, 1); }
-      if (D.p2 > 0.3 && D.t > 0.5 && D.t < 5.4) {
-        D.p2 = 0; let n = 0;
-        for (const v of vehs) { if (n >= 3) break; if (v !== cur && v.hp > 0 && !v.towing && Math.hypot(v.x - D.x, v.z - D.z) < D.R) { hitVeh(v, 'vi'); n++; snd(220, 60, 0.25, 0.14, 'square'); } }
-        n = 0; for (const p of peds) { if (n >= 3) break; if (p.state !== 'down' && Math.hypot(p.x - D.x, p.z - D.z) < D.R) { hitPedX(p); n++; } }
+  function jobUpdate(dt) {
+    const k = cur && !pl.foot ? cur.kind : null, bus = k === 'bus', trk = k === 'truck';
+    if (!(bus || trk)) { if (S.job) { S.job = null; S.jobMk.visible = false; } return; }
+    if (!S.job) { S.job = { kind: k, stage: 0 }; jobNew(true); say(bus ? "Avtobus marshruti: sariq belgiga (bekat) boring va to'xtang" : "Yuk tashish: avval yuk olinadigan joyga boring", 'info'); }
+    S.jobMk.rotation.y += dt; const dx = S.job.x - pl.x, dz = S.job.z - pl.z;
+    if (Math.hypot(dx, dz) < 10 && Math.abs(cur.speed) < 3) {
+      S.job.hold += dt;
+      if (S.job.hold > 1.6) {
+        if (trk && S.job.stage === 0) { S.job.stage = 1; say("Yuk ortildi. Endi sariq belgiga yetkazing", 'good'); jobNew(); }
+        else { const pay = bus ? 20000 + Math.round(S.job.d * 60) : 45000 + Math.round(S.job.d * 110); addMoney(pay); say((bus ? "Yo'lovchilar tushdi" : 'Yuk yetkazildi') + '. +' + fmt(pay) + " so'm", 'good'); S.job.stage = 0; jobNew(); }
       }
-      if (D.t > 6) { scene.remove(D.g); S.dome = null; flash(0.5); burst(D.x, 1.5, D.z, 30, 'vi', 10, 0.9, 1.6, 3); ring(D.x, groundAt(D.x, D.z) + 0.4, D.z, 0xb49bff, 30, 0.6, true); }
-    }
-    // qahramon
-    if (S.on) {
-      const vis = mode === 'play' && pl.foot && hero.visible;
-      if (S.aura) {
-        S.aura.visible = vis; if (vis) { const p = S.apos, t = time; for (let i = 0; i < 40; i++) { const ph = (i / 40 + t * 0.35 * (0.6 + (i % 5) * 0.12)) % 1, a = i * 2.4 + t * (1.4 + (i % 3) * 0.4), r = 0.55 - ph * 0.25; p[i * 3] = Math.cos(a) * r; p[i * 3 + 1] = 0.1 + ph * 2.1; p[i * 3 + 2] = Math.sin(a) * r; } S.aura.geometry.attributes.position.needsUpdate = true; }
-      }
-      if (S.gear && vis) { S.gear.children[0].rotation.y += dt * 0.5; S.gear.children[3].rotation.x = 0.12 + Math.min(0.9, pl.speed * 0.05) + Math.sin(time * 5) * 0.04; }
-      if (vis && pl.speed > 8) { S.ft -= dt; if (S.ft <= 0) { S.ft = 0.05; burst(pl.x, groundAt(pl.x, pl.z) + 0.4, pl.z, 1, 'cy', 0.5, 0.4, 1.2, 0.3); } }
-      if (S.pose > 0 && vis) { S.pose -= dt; const u = hero.userData, k = Math.max(0, S.pose / 0.3); u.armR.rotation.x = -2.4 * k + u.armR.rotation.x * (1 - k); u.armR.rotation.z = -0.3 * k; if (S.pose <= 0) u.armR.rotation.z = 0; }
-      const sk = $('skills'); if (sk) { sk.hidden = !(mode === 'play' && pl.foot); for (let i = 0; i < 3; i++) { const b = $('sk' + (i + 1)); b.firstElementChild && (b.lastElementChild.style.height = (S.cd[i] / CDM[i] * 100) + '%'); b.classList.toggle('r', S.cd[i] > 0); } }
-    }
+    } else S.job.hold = 0;
   }
+  /* ---- API ---- */
   return {
-    spd() { return S.on ? 2.3 : 1; },
-    isOn() { return S.on; },
-    reset() {
-      mkUI(); S.on = isAli(); S.cd = [0, 0, 0]; S.pose = 0;
-      for (const f of S.fx) scene.remove(f.s); S.fx.length = 0; for (const r of S.rings) scene.remove(r.m); S.rings.length = 0; for (const r of S.lines) scene.remove(r.m); S.lines.length = 0;
-      for (const w of S.waves) scene.remove(w.m); S.waves.length = 0; if (S.dome) { scene.remove(S.dome.g); S.dome = null; }
-      look(S.on); const sk = $('skills'); if (sk) sk.hidden = true;
-      if (S.on) say("Ali: sehrgar rejimi. 1 To'lqin, 2 Sakrash, 3 Qora gumbaz (piyoda)", 'good');
+    err: null, S,
+    heli() { return S.heliOn; },
+    build() { try { buildPOIs(); S.heli = buildHeli(); S.jobMk = makeMarker(0xffd54a); } catch (e) { this.err = e; } },
+    reset() { S.rb.forEach(clearBlock); S.rb.length = 0; S.rbT = 6; S.heliOn = false; if (S.heli) S.heli.g.visible = false; S.job = null; if (S.jobMk) S.jobMk.visible = false; S.inc = 0; S.hideCd = 0; },
+    mini(mk) {
+      const hx = c => '#' + c.toString(16).padStart(6, '0');
+      for (const p of S.pois) { if (Math.hypot(p.x - pl.x, p.z - pl.z) < 240 && !(p.kind === 'stop' && !(S.job && S.job.kind === 'bus'))) mk(p.x, p.z, p.kind === 'home' && owned(p.id) ? '#34c77b' : hx(p.col), p.kind === 'shop' ? '\u{1F3EA}' : p.kind === 'stop' ? '\u{1F68F}' : p.id === 'h2' ? '\u{1F3F0}' : '\u{1F3E0}'); }
+      if (S.job && S.jobMk.visible) mk(S.job.x, S.job.z, '#ffd54a', S.job.kind === 'bus' ? '\u{1F68F}' : '\u{1F4E6}');
     },
-    update(dt) { if (mode !== 'play' && !S.dome && !S.waves.length && !S.fx.length) return; upd(dt); },
-    S
+    act() {   // piyoda "Kirish" tugmasi: do'kon yoki uy
+      const p = nearP(null, 7); if (!p) return false;
+      if (p.kind === 'shop') {
+        if (S.shopCd[p.id] > 0) { say("Do'kon allaqachon talangan. Hozir bo'sh", 'info'); return true; }
+        const got = 30000 + ri(60000); addMoney(got); S.shopCd[p.id] = 150; setWanted(Math.max(wanted, 2)); say("Do'konni taladingiz! +" + fmt(got) + " so'm. Politsiya chaqirildi", 'bad'); return true;
+      }
+      if (p.kind === 'home') {
+        if (owned(p.id)) { say(p.name + ' sizniki. Daromad: ' + fmt(p.inc) + " so'm/daqiqa. Qidiruvdan shu yerda yashirinish mumkin", 'info'); return true; }
+        if (money < p.price) { say(p.name + ' narxi ' + fmt(p.price) + " so'm. Pul yetmaydi", 'bad'); return true; }
+        confirmBox('Uy sotib olish', p.name + ': ' + fmt(p.price) + " so'm. Har daqiqada " + fmt(p.inc) + " so'm daromad", 'Sotib olish', () => { addMoney(-p.price); S.homes.push(p.id); store.set('tt3-homes', S.homes); say(p.name + ' sizniki bo\u2018ldi!', 'good'); });
+        return true;
+      }
+      return false;
+    },
+    talk() {
+      if (S.talkCd > 0) return false; let best = null, bd = 3.8;
+      for (const p of peds) { if (p.state === 'down') continue; const d = Math.hypot(p.x - pl.x, p.z - pl.z); if (d < bd) { bd = d; best = p; } }
+      if (!best) return false; S.talkCd = 1.2;
+      const L = ["Assalomu alaykum! Bugun havo yaxshi", "Toshkent ko'chalarida ehtiyot bo'ling, yo'llarda tez yurishadi", "Yoqilg'i shaxobchasi xaritada to'q sariq nuqta", "Tog' yo'liga chiqsangiz manzara juda chiroyli", "Politsiyadan qochish uchun tog' tomonga yuring", "Do'konni talamang, politsiya tez keladi", "Uy olsangiz har daqiqada daromad tushadi"];
+      const pv = best.v; best.v = 0; setTimeout(() => { best.v = pv; }, 2600);
+      if (Math.random() < 0.15) { addMoney(5000); say('Yo\u2018lovchi: "Rahmat, mana choy puli" +5 000 so\u2018m', 'good'); } else say('Yo\u2018lovchi: "' + L[ri(L.length)] + '"', 'info');
+      return true;
+    },
+    update(dt) {
+      if (mode !== 'play') return;
+      for (const k in S.shopCd) if (S.shopCd[k] > 0) S.shopCd[k] -= dt;
+      if (S.talkCd > 0) S.talkCd -= dt; if (S.hideCd > 0) S.hideCd -= dt;
+      for (const p of S.pois) p.mk.visible = Math.hypot(p.x - pl.x, p.z - pl.z) < 300 && !(p.kind === 'stop');
+      // uy daromadi va yashirinish
+      let rate = 0; for (const p of S.pois) if (p.kind === 'home' && owned(p.id)) { rate += p.inc; p.mk.visible = false; }
+      if (rate) { S.inc += dt; if (S.inc >= 60) { S.inc = 0; addMoney(rate); say('Uylardan daromad: +' + fmt(rate) + " so'm", 'good'); } }
+      const hp = nearP('home', 8); if (hp && owned(hp.id) && wanted > 0 && S.hideCd <= 0 && (pl.foot || (cur && Math.abs(cur.speed) < 4))) { setWanted(0); S.hideCd = 40; say("Uyda yashirindingiz. Qidiruv to'xtadi", 'good'); }
+      if (!pl.foot) { const sp = nearP('shop', 6) || nearP('home', 6); if (sp && S.hint <= 0) { S.hint = 10; } } if (S.hint > 0) S.hint -= dt;
+      if (pl.foot) { const p = nearP(null, 7); if (p && S.hint <= 0 && p.kind !== 'stop') { S.hint = 8; say(p.kind === 'shop' ? "Do'kon: 'Kirish' tugmasi bilan talash mumkin (xavfli!)" : p.name + ": 'Kirish' tugmasi bilan ko'rish yoki sotib olish", 'info'); } }
+      // to'siqlar
+      if (wanted >= 3 && cur && !pl.foot) {
+        S.rbT -= dt; if (S.rbT <= 0 && S.rb.length < 2) { S.rbT = 16; spawnBlock(); }
+      }
+      for (let i = S.rb.length - 1; i >= 0; i--) { const r = S.rb[i]; r.t += dt; const d = Math.hypot(r.cars[0].x - pl.x, r.cars[0].z - pl.z); if ((wanted < 3 && r.t > 6) || r.t > 100 || d > 300) { clearBlock(r); S.rb.splice(i, 1); } }
+      // vertolyot
+      const H = S.heli; S.heliOn = wanted >= 4 && !!H;
+      if (H) {
+        if (S.heliOn) {
+          if (!H.g.visible) { H.g.visible = true; S.ha = rnd(0, 6.28); H.g.position.set(pl.x + 80, GH + 60, pl.z + 80); say("Politsiya vertolyoti sizni ko'rdi!", 'bad'); }
+          S.ha += dt * 0.7; const tx = pl.x + Math.cos(S.ha) * 8, tz = pl.z + Math.sin(S.ha) * 8, ty = GH + 26 + Math.sin(S.ha * 2) * 2;
+          H.g.position.x += (tx - H.g.position.x) * Math.min(1, 1.6 * dt); H.g.position.z += (tz - H.g.position.z) * Math.min(1, 1.6 * dt); H.g.position.y += (ty - H.g.position.y) * Math.min(1, 1.2 * dt);
+          H.g.rotation.y = -S.ha - Math.PI / 2; H.rot.rotation.y += dt * 38; const bl = Math.sin(time * 9) > 0; H.red.visible = bl; H.blu.visible = !bl;
+        } else if (H.g.visible) { H.g.position.y += 14 * dt; if (H.g.position.y > GH + 120) H.g.visible = false; H.rot.rotation.y += dt * 38; }
+      }
+      jobUpdate(dt);
+    }
   };
 })();
+V21.build();
 
-window.__DBG = { V20: () => V20, V19, groundAt, TOW: () => TOW, vehs: () => vehs, pl: () => pl, cur: () => cur, GH: () => GH, streetName, addMoney };
+window.__DBG = { newVeh, place, setWanted, enterVeh, CARS, peds: () => peds, wanted: () => wanted, V21, V19, groundAt, TOW: () => TOW, vehs: () => vehs, pl: () => pl, cur: () => cur, GH: () => GH, streetName, addMoney };
 
 /* ---------- first launch ---------- */
 function buildWelcome() {
