@@ -3819,8 +3819,7 @@ V16.target = () => {
 };
 function navTarget() {
   try { const t = V16.target(); if (t) return t; } catch (_) { }
-  if (mission) return { x: mission.i * P, z: mission.j * P, col: mission.stage === 'pickup' ? 0x34c77b : 0xf4b014, name: mission.stage === 'pickup' ? 'Yo\u2018lovchi' : 'Manzil' };
-  try { const j = V21.S.job; if (j && V21.S.jobMk.visible) return { x: j.x, z: j.z, col: 0xffd54a, name: 'Marshrut' }; } catch (_) { }
+  if (mission && mission.stage !== 'pickup') return { x: mission.i * P, z: mission.j * P, col: 0xf4b014, name: 'Manzil' };
   return null;
 }
 const NAV = { g: null, body: null, edge: null, hud: null, lastCol: -1 };
@@ -3834,7 +3833,7 @@ function navBuild() {
   };
   const e = mk(0x101826, 1.18, 1), b = mk(0xffffff, 1, 1);
   e.grp.position.y = -0.04; e.grp.children.forEach(o => { o.renderOrder = 998; o.material.depthTest = false; }); b.grp.children.forEach(o => { o.renderOrder = 999; o.material.depthTest = false; });
-  g.add(e.grp); g.add(b.grp); g.scale.setScalar(1.25); g.visible = false; g.frustumCulled = false; scene.add(g);
+  g.add(e.grp); g.add(b.grp); g.scale.setScalar(0.7); g.visible = false; g.frustumCulled = false; scene.add(g);
   NAV.g = g; NAV.body = b.m; NAV.edge = e.m;
   const st = document.createElement('style');
   st.textContent = '#navHud{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}#navHud[hidden]{display:none}#navHud .ring{width:58px;height:58px;border-radius:50%;background:rgba(10,18,34,.78);border:2px solid var(--nc,#f4b014);display:grid;place-items:center;box-shadow:0 0 14px var(--nc,#f4b014)}#navHud svg{width:38px;height:38px;filter:drop-shadow(0 0 4px var(--nc,#f4b014))}#navHud span{font:700 11px var(--f-display);letter-spacing:.05em;background:rgba(10,18,34,.78);padding:2px 8px;border-radius:6px;white-space:nowrap}';
@@ -3855,9 +3854,9 @@ function navUpdate(dt) {
   // mashina tepasidagi katta strelka (salon kamerasida yashirin)
   const top = pl.foot || !cur ? 2.4 : ({ bus: 4.2, truck: 4.0, suv: 2.4, van: 2.6, pickup: 2.6, bike: 2.3, bicycle: 2.3 }[cur.kind] || 2.2) + 0.6;
   NAV.g.visible = !(camMode === 3 && !pl.foot) && d > 4;
-  NAV.g.position.set(pl.x, groundAt(pl.x, pl.z) + top + 1.1 + Math.sin(time * 4) * 0.18, pl.z);
+  NAV.g.position.set(pl.x, groundAt(pl.x, pl.z) + top + 1.0 + Math.sin(time * 4) * 0.12, pl.z);
   NAV.g.rotation.y = Math.atan2(dx, dz);
-  const k = 1.15 + Math.sin(time * 6) * 0.06; NAV.g.scale.setScalar(k * (d < 25 ? 0.8 + d / 125 : 1));
+  const k = 0.62 + Math.sin(time * 6) * 0.03; NAV.g.scale.setScalar(k * (d < 25 ? 0.8 + d / 125 : 1));
 }
 function navMini(c, mk, S, sc) {
   const t = navTarget(); if (!t) return;
