@@ -742,21 +742,21 @@ sun.shadow.bias = -0.0007; scene.add(sun); scene.add(sun.target);
 if (SET.q < 0) SET.q = small ? 1 : 2;
 let quality = SET.q === 2 ? 1 : 0, composer = null, gradePass = null, fxaaPass = null;
 const GRADE = {
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, exposure: { value: 1.08 } },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, exposure: { value: 1.08 }, uSat: { value: 1.14 }, uCon: { value: 0.28 }, uTO: { value: 1.0 }, uVig: { value: 0.6 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: [
-    'uniform sampler2D tDiffuse; uniform float time; uniform float exposure; varying vec2 vUv;',
+    'uniform sampler2D tDiffuse; uniform float time; uniform float exposure; uniform float uSat; uniform float uCon; uniform float uTO; uniform float uVig; varying vec2 vUv;',
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }',
     'void main(){',
     '  vec3 c = texture2D(tDiffuse, vUv).rgb * exposure;',
     '  c = aces(c);',
     '  float l = dot(c, vec3(0.299,0.587,0.114));',
-    '  c = mix(c*vec3(0.90,0.99,1.08), c*vec3(1.08,1.0,0.90), smoothstep(0.2,0.75,l));',
-    '  c = mix(vec3(l), c, 1.14);',
-    '  c = mix(c, c*c*(3.0-2.0*c), 0.28);',
+    '  c = mix(mix(c, c*vec3(0.90,0.99,1.08), uTO), mix(c, c*vec3(1.08,1.0,0.90), uTO), smoothstep(0.2,0.75,l)); c = clamp(c, 0.0, 1.0);',
+    '  c = mix(vec3(l), c, uSat);',
+    '  c = mix(c, c*c*(3.0-2.0*c), uCon);',
     '  c = pow(c, vec3(1.0/2.2));',
     '  vec2 q = vUv - 0.5; float v = smoothstep(0.92, 0.26, length(q*vec2(1.0,1.2)));',
-    '  c *= mix(0.6, 1.0, v);',
+    '  c *= mix(uVig, 1.0, v);',
     '  c += (fract(sin(dot(vUv*vec2(913.1,457.7)+time, vec2(12.9898,78.233)))*43758.5453)-0.5)*0.022;',
     '  gl_FragColor = vec4(c, 1.0);',
     '}'
@@ -2454,6 +2454,8 @@ function update(dt) {
     try { V19.update(dt); } catch (e) { V19.err = e; }
     try { V21.update(dt); } catch (e) { V21.err = e; }
     try { navUpdate(dt); } catch (e) { NAV.err = e; }
+    try { V23.update(dt); } catch (e) { V23.err = e; }
+    try { V24.update(dt); } catch (e) { V24.err = e; }
     GH += (groundAt(pl.x, pl.z) - GH) * Math.min(1, 8 * dt);
     hudT -= dt;
     if (hudT <= 0) {
@@ -3757,8 +3759,13 @@ const V21 = (() => {
     act() {   // piyoda "Kirish" tugmasi: do'kon yoki uy
       const p = nearP(null, 7); if (!p) return false;
       if (p.kind === 'shop') {
-        if (S.shopCd[p.id] > 0) { say("Do'kon allaqachon talangan. Hozir bo'sh", 'info'); return true; }
-        const got = 30000 + ri(60000); addMoney(got); S.shopCd[p.id] = 150; setWanted(Math.max(wanted, 2)); say("Do'konni taladingiz! +" + fmt(got) + " so'm. Politsiya chaqirildi", 'bad'); return true;
+        confirmBox("Do'kon", "Xarid to'plami: kanistr (+30% yoqilg'i) va ta'mir to'plami (+25% mustahkamlik) yaqin turgan mashinangiz uchun. Narxi 25 000 so'm", 'Sotib olish', () => {
+          if (money < 25000) { say("Pul yetmaydi (25 000 so'm kerak)", 'bad'); return; }
+          let car = null, bd = 45; for (const v of vehs) { if (v.police || v.ai === 'traffic' || v.towing) continue; const d = Math.hypot(v.x - pl.x, v.z - pl.z); if (d < bd) { bd = d; car = v; } }
+          if (!car) { say("Yaqinda sizning mashinangiz yo'q", 'bad'); return; }
+          addMoney(-25000); car.fuel = Math.min(100, (car.fuel == null ? 100 : car.fuel) + 30); car.hp = Math.min(100, car.hp + 25); say("Xarid qilindi: mashinaga yoqilg'i va ta'mir qo'llandi (-25 000)", 'good');
+        });
+        return true;
       }
       if (p.kind === 'home') {
         if (owned(p.id)) { say(p.name + ' sizniki. Daromad: ' + fmt(p.inc) + " so'm/daqiqa. Qidiruvdan shu yerda yashirinish mumkin", 'info'); return true; }
@@ -3787,7 +3794,7 @@ const V21 = (() => {
       if (rate) { S.inc += dt; if (S.inc >= 60) { S.inc = 0; addMoney(rate); say('Uylardan daromad: +' + fmt(rate) + " so'm", 'good'); } }
       const hp = nearP('home', 8); if (hp && owned(hp.id) && wanted > 0 && S.hideCd <= 0 && (pl.foot || (cur && Math.abs(cur.speed) < 4))) { setWanted(0); S.hideCd = 40; say("Uyda yashirindingiz. Qidiruv to'xtadi", 'good'); }
       if (!pl.foot) { const sp = nearP('shop', 6) || nearP('home', 6); if (sp && S.hint <= 0) { S.hint = 10; } } if (S.hint > 0) S.hint -= dt;
-      if (pl.foot) { const p = nearP(null, 7); if (p && S.hint <= 0 && p.kind !== 'stop') { S.hint = 8; say(p.kind === 'shop' ? "Do'kon: 'Kirish' tugmasi bilan talash mumkin (xavfli!)" : p.name + ": 'Kirish' tugmasi bilan ko'rish yoki sotib olish", 'info'); } }
+      if (pl.foot) { const p = nearP(null, 7); if (p && S.hint <= 0 && p.kind !== 'stop') { S.hint = 8; say(p.kind === 'shop' ? "Do'kon: 'Kirish' tugmasi bilan xarid qilish mumkin" : p.name + ": 'Kirish' tugmasi bilan ko'rish yoki sotib olish", 'info'); } }
       // to'siqlar
       if (wanted >= 3 && cur && !pl.foot) {
         S.rbT -= dt; if (S.rbT <= 0 && S.rb.length < 2) { S.rbT = 16; spawnBlock(); }
@@ -3866,7 +3873,186 @@ function navMini(c, mk, S, sc) {
   const p = 14 + Math.sin(time * 6) * 4; c.lineWidth = 3; c.beginPath(); c.arc(S / 2 + dx, S / 2 + dz, p, 0, 7); c.stroke(); c.restore();
 }
 
-window.__DBG = { NAV: () => NAV, navTarget, newVeh, place, setWanted, enterVeh, CARS, peds: () => peds, wanted: () => wanted, V21, V19, groundAt, TOW: () => TOW, vehs: () => vehs, pl: () => pl, cur: () => cur, GH: () => GH, streetName, addMoney };
+/* ---------- V23: kino kamera/rang, shahar atmosferasi, harakat, personaj ---------- */
+const V23 = (() => {
+  const S = { cin: clamp(store.get('tt3-cin', 0) | 0, 0, 3), t: 0, glow: null, css: '', prevH: 0, lean: 0, ready: false };
+  const PRE = [
+    { n: 'Oddiy', sat: 1.14, con: 0.28, to: 1.0, vig: 0.6, bars: 0, mist: 0, css: '' },
+    { n: 'Kino', sat: 0.96, con: 0.5, to: 2.2, vig: 0.42, bars: 1, mist: 1, css: 'saturate(.92) contrast(1.12) sepia(.12) hue-rotate(-6deg)' },
+    { n: 'Noir', sat: 0.0, con: 0.72, to: 0, vig: 0.36, bars: 1, mist: 0.6, css: 'grayscale(1) contrast(1.2)' },
+    { n: 'Jonli', sat: 1.45, con: 0.34, to: 1.0, vig: 0.7, bars: 0, mist: 0, css: 'saturate(1.35) contrast(1.05)' }
+  ];
+  /* ---- personaj ---- */
+  const SKIN = [0xf1c9a5, 0xe0b08c, 0xc68a5e, 0x8d5a3b, 0x5a3825];
+  const HAIR = [0x20252d, 0x3a2a18, 0x6a4a28, 0xb88a3a, 0xa83a2a, 0xe8e4d6];
+  const SHIRT = [0x2b6a7a, 0xb3382c, 0xe8e4d6, 0x2f4a2a, 0x1c1c1f, 0xf0b400, 0x6a3aa8, 0x2b4fa0];
+  const PANTS = [0x232a3a, 0x2a2e3a, 0x1c1c1f, 0x4a3f2a, 0x3a4a6a, 0x5a5f66];
+  const HSTY = ['Qisqa', 'Kal', 'Uzun', "Do'ppi"];
+  const DEF = { s: 1, h: 0, c: 0, p: 0, y: 0 };
+  let CH = Object.assign({}, DEF); try { const j = JSON.parse(store.get('tt3-chr', 'null')); if (j && typeof j === 'object') Object.assign(CH, j); } catch (_) {}
+  const hx = n => '#' + ('000000' + n.toString(16)).slice(-6);
+  function prepHero() {
+    if (S.ready) return; S.ready = true;
+    const u = hero.userData; u.hairM = []; u.skinM = [];
+    hero.traverse(m => {
+      if (!m.isMesh || !m.material || m.material === blobMat) return;
+      const h = m.material.color && m.material.color.getHex();
+      if (h === 0xe0b08c) { m.material = m.material.clone(); u.skinM.push(m); }
+      if (m.userData.role === 2 || h === 0x20252d) { m.userData.base = { sx: m.scale.x, sy: m.scale.y, sz: m.scale.z, py: m.position.y, pz: m.position.z }; u.hairM.push(m); }
+    });
+    const cap = new T.Group(), dome = new T.Mesh(new T.SphereGeometry(0.131, 14, 7, 0, Math.PI * 2, 0, Math.PI * 0.4), new T.MeshStandardMaterial({ color: 0x15151a, roughness: 0.8 }));
+    const band = new T.Mesh(new T.CylinderGeometry(0.13, 0.133, 0.028, 16, 1, true), new T.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.7, side: T.DoubleSide }));
+    band.position.y = -0.012; cap.add(dome); cap.add(band); cap.position.set(0, 0.76 + 0.045, -0.004); cap.visible = false; u.up.add(cap); u.cap = cap;
+  }
+  function applyChr() {
+    prepHero(); const u = hero.userData;
+    try { V19.paint([SHIRT[CH.c % SHIRT.length], PANTS[CH.p % PANTS.length], HAIR[CH.h % HAIR.length]]); } catch (_) {}
+    u.skinM.forEach(m => m.material.color.setHex(SKIN[CH.s % SKIN.length]));
+    const y = CH.y | 0;
+    u.hairM.forEach(m => {
+      const b = m.userData.base; m.visible = y !== 1;
+      if (y === 2) { m.scale.set(b.sx * 1.06, b.sy * 1.55, b.sz * 1.14); m.position.set(m.position.x, b.py - 0.03, b.pz - 0.02); }
+      else { m.scale.set(b.sx, b.sy, b.sz); m.position.set(m.position.x, b.py, b.pz); }
+    });
+    u.cap.visible = y === 3;
+  }
+  function save() { try { store.set('tt3-chr', JSON.stringify(CH)); } catch (_) {} }
+  /* ---- kino: rang, kamera, atmosfera ---- */
+  function gradeApply() {
+    const p = PRE[S.cin];
+    if (gradePass && gradePass.uniforms.uSat) {
+      const U = gradePass.uniforms; U.uSat.value = p.sat; U.uCon.value = p.con; U.uTO.value = p.to; U.uVig.value = p.vig;
+      if (S.css) { $('gl').style.filter = ''; S.css = ''; }
+    } else if (S.css !== p.css) { $('gl').style.filter = p.css; S.css = p.css; }
+    const b = $('cinBars'); if (b) b.classList.toggle('on', !!p.bars && mode !== 'menu');
+    const bt = $('hCin'); if (bt) bt.classList.toggle('on', S.cin > 0);
+  }
+  function buildGlow() {
+    const pos = []; for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
+      const Sx = P - R, x0 = a * P + R / 2, z0 = b * P + R / 2, m = Sx / 2;
+      pos.push(x0 + m, 6.0, z0 - 0.2, x0 + m, 6.0, z0 + Sx + 0.2, x0 - 0.2, 6.0, z0 + m, x0 + Sx + 0.2, 6.0, z0 + m);
+    }
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    q.addColorStop(0, 'rgba(255,235,190,1)'); q.addColorStop(0.25, 'rgba(255,200,120,.45)'); q.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
+    const mt = new T.PointsMaterial({ map: new T.CanvasTexture(cv), size: 7, sizeAttenuation: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, opacity: 0 });
+    const pts = new T.Points(geo, mt); pts.frustumCulled = false; pts.visible = false; scene.add(pts); S.glow = pts;
+  }
+  function setCin(i) { S.cin = i; store.set('tt3-cin', i); gradeApply(); try { envApply(); } catch (_) {} }
+  function openChr() { if (mode !== 'play') return; mode = 'pause'; releaseKeys(); muteAudio(); $('toast').classList.remove('show'); chrRender(); $('chr').hidden = false; }
+  function closeChr() { $('chr').hidden = true; if (mode === 'pause') mode = 'play'; }
+  function chrRender() {
+    const rows = [['Teri', 's', SKIN], ['Soch rangi', 'h', HAIR], ["Ko'ylak", 'c', SHIRT], ['Shim', 'p', PANTS]];
+    let h = '';
+    rows.forEach(r => { h += '<div class="crow"><b>' + r[0] + '</b><div class="swatches">' + r[2].map((c, i) => '<button type="button" class="csw' + (CH[r[1]] === i ? ' on' : '') + '" data-k="' + r[1] + '" data-i="' + i + '" style="background:' + hx(c) + '" aria-label="' + r[0] + ' ' + (i + 1) + '"></button>').join('') + '</div></div>'; });
+    h += '<div class="crow"><b>Soch uslubi</b><div class="swatches">' + HSTY.map((n, i) => '<button type="button" class="cst' + (CH.y === i ? ' on' : '') + '" data-k="y" data-i="' + i + '">' + n + '</button>').join('') + '</div></div>';
+    $('chrBody').innerHTML = h;
+    const pv = $('chrPv'); pv.style.setProperty('--sk', hx(SKIN[CH.s])); pv.style.setProperty('--hr', hx(HAIR[CH.h])); pv.style.setProperty('--sh', hx(SHIRT[CH.c])); pv.style.setProperty('--pn', hx(PANTS[CH.p]));
+    pv.dataset.y = CH.y;
+  }
+  function initUI() {
+    const st = document.createElement('style');
+    st.textContent = '#cinBars{position:absolute;inset:0;z-index:1;pointer-events:none}#cinBars::before,#cinBars::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s ease}#cinBars::before{top:0}#cinBars::after{bottom:0}#cinBars.on::before,#cinBars.on::after{height:9vh}' +
+      '#chr .crow{display:flex;flex-direction:column;gap:6px}#chr .crow b{font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;opacity:.8}.csw{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.35);padding:0}.csw.on{border-color:#fff;box-shadow:0 0 0 2px var(--saffron)}.cst{padding:7px 12px;border-radius:10px;border:1.5px solid rgba(239,227,200,.35);background:rgba(10,18,34,.62);color:var(--sand);font:600 13px var(--f-display)}.cst.on{background:var(--saffron);color:#2a1d00;border-color:transparent}' +
+      '#chrPv{position:relative;width:110px;height:190px;margin:0 auto;flex:none}#chrPv i{position:absolute;display:block}#chrPv .hd{left:39px;top:6px;width:32px;height:38px;border-radius:50% 50% 46% 46%;background:var(--sk)}#chrPv .hr{left:36px;top:2px;width:38px;height:19px;border-radius:50% 50% 20% 20%;background:var(--hr)}#chrPv[data-y="1"] .hr{display:none}#chrPv[data-y="2"] .hr{height:44px;border-radius:50% 50% 30% 30%}#chrPv[data-y="3"] .hr{height:12px;background:#15151a;top:0;border-bottom:3px solid #f2f2ee}' +
+      '#chrPv .nk{left:50px;top:42px;width:10px;height:8px;background:var(--sk)}#chrPv .tr{left:28px;top:49px;width:54px;height:62px;border-radius:14px 14px 8px 8px;background:var(--sh)}#chrPv .am{top:51px;width:13px;height:58px;border-radius:7px;background:var(--sh)}#chrPv .am.l{left:13px}#chrPv .am.r{left:84px}#chrPv .hn{top:106px;width:12px;height:12px;border-radius:50%;background:var(--sk)}#chrPv .hn.l{left:13px}#chrPv .hn.r{left:84px}#chrPv .lg{top:109px;width:23px;height:70px;border-radius:6px 6px 4px 4px;background:var(--pn)}#chrPv .lg.l{left:30px}#chrPv .lg.r{left:57px}#chrPv .sh{top:176px;width:26px;height:10px;border-radius:5px;background:#18181c}#chrPv .sh.l{left:28px}#chrPv .sh.r{left:56px}';
+    document.head.appendChild(st);
+    const bars = document.createElement('div'); bars.id = 'cinBars'; $('app').appendChild(bars);
+    const hb = document.querySelector('.hbtns');
+    if (hb) {
+      const mkB = (id, label, svg) => { const b = document.createElement('button'); b.id = id; b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg>'; hb.appendChild(b); return b; };
+      mkB('hCin', 'Kino rejimi', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M3 14h18" opacity=".6"/>').addEventListener('click', () => { ui(); setCin((S.cin + 1) % PRE.length); say('Kamera: ' + PRE[S.cin].n, ''); });
+      mkB('hChr', 'Personaj', '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>').addEventListener('click', () => { ui(); openChr(); });
+    }
+    const sec = document.createElement('section'); sec.id = 'chr'; sec.className = 'screen modal'; sec.hidden = true;
+    sec.innerHTML = '<div class="modal-in"><h3>Personaj</h3><div id="chrPv" data-y="0"><i class="am l"></i><i class="am r"></i><i class="hn l"></i><i class="hn r"></i><i class="lg l"></i><i class="lg r"></i><i class="sh l"></i><i class="sh r"></i><i class="tr"></i><i class="nk"></i><i class="hd"></i><i class="hr"></i></div><div id="chrBody" style="display:flex;flex-direction:column;gap:12px"></div><div class="btns"><button class="btn main" id="chrClose" type="button">Tayyor</button></div></div>';
+    $('app').appendChild(sec);
+    $('chrClose').addEventListener('click', () => { ui(); closeChr(); });
+    $('chrBody').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; ui(); CH[b.dataset.k] = +b.dataset.i; save(); applyChr(); chrRender(); });
+  }
+  const api = {
+    err: null, PRE, CH: () => CH,
+    build() { try { initUI(); buildGlow(); prepHero(); if (store.get('tt3-chr', null) != null) applyChr(); gradeApply(); } catch (e) { api.err = e; } },
+    post() { /* envApply'dan keyin: tuman */
+      const p = PRE[S.cin]; if (!p.mist) return; const nt = ENV.nt || 0, k = clamp(1 - Math.abs(nt - 0.45) * 2.2, 0, 1);
+      scene.fog.near = Math.max(8, scene.fog.near * (1 - 0.4 * p.mist)); scene.fog.far = Math.max(scene.fog.near + 50, scene.fog.far * (1 - 0.27 * p.mist));
+      _c1.setHex(nt > 0.6 ? 0x2a3a66 : 0xe9a46a); scene.fog.color.lerp(_c1, 0.22 * k * p.mist); scene.background.copy(scene.fog.color);
+    },
+    update(dt) {
+      S.t += dt;
+      gradeApply();
+      if (S.glow) { const nt = ENV.nt || 0, op = clamp((nt - 0.2) * 1.7, 0, 1) * (S.cin === 2 ? 0.7 : 1) * 0.85; S.glow.material.opacity = op; S.glow.visible = op > 0.02; }
+      const u = hero.userData;
+      if (!u.up) return;
+      const walking = pl.foot && !pl.anim && hero.visible;
+      const sp = walking ? pl.speed : 0, mv = Math.min(1, sp / 2), run = clamp(sp / 6, 0, 1.4), w = pl.walkT, k = Math.min(1, dt * 10);
+      let dh = pl.h - S.prevH; S.prevH = pl.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832;
+      S.lean += ((walking ? clamp(dh / Math.max(dt, 0.001) * 0.05 * mv, -0.14, 0.14) : 0) - S.lean) * k;
+      const br = Math.sin(S.t * 1.9);
+      const tz = walking ? Math.sin(w) * 0.05 * mv + S.lean : 0, ty = walking ? -Math.sin(w) * 0.1 * mv : 0, ts = walking ? 1 + 0.012 * br * (1 - 0.6 * Math.min(1, run)) : 1;
+      u.up.rotation.z += (tz - u.up.rotation.z) * k; u.up.rotation.y += (ty - u.up.rotation.y) * k; u.up.scale.y += (ts - u.up.scale.y) * k;
+      if (walking) {
+        u.up.rotation.x += run * 0.12;
+        hero.position.y += Math.abs(Math.sin(w)) * 0.035 * mv;
+        const ab = (1 - mv) * (0.05 + 0.02 * br); u.armL.rotation.z = -ab; u.armR.rotation.z = ab;
+        if (!mv) { u.armL.rotation.x += 0.03 * br; u.armR.rotation.x -= 0.03 * br; }
+      } else { u.armL.rotation.z = u.armR.rotation.z = 0; }
+    }
+  };
+  return api;
+})();
+try { V23.build(); } catch (e) { V23.err = e; }
+{ const _ea = envApply; envApply = function () { _ea(); try { V23.post(); } catch (_) {} }; }
+
+
+/* ---------- V24: shina tutuni, quyosh nurlari, tezlik chiziqlari ---------- */
+const V24 = (() => {
+  const S = { p: [], i: 0, acc: 0, rays: null, fx: null, tex: null, sv: new T.Vector3() };
+  const api = {
+    err: null, S,
+    build() {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      q.addColorStop(0, 'rgba(235,235,235,.85)'); q.addColorStop(0.5, 'rgba(210,210,210,.4)'); q.addColorStop(1, 'rgba(200,200,200,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
+      S.tex = new T.CanvasTexture(cv);
+      for (let k = 0; k < 36; k++) {
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: S.tex, transparent: true, depthWrite: false, opacity: 0, fog: true })); sp.visible = false; sp.userData = { t: 9, life: 1, vx: 0, vz: 0, s0: 1 }; scene.add(sp); S.p.push(sp);
+      }
+      const st = document.createElement('style');
+      st.textContent = '#godRays,#spdFx{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .3s}#godRays{mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at var(--sx,50%) var(--sy,20%),rgba(255,236,185,0) 0deg 5deg,rgba(255,236,185,.2) 6deg 8deg);-webkit-mask-image:radial-gradient(circle at var(--sx,50%) var(--sy,20%),#000 0,transparent 70%);mask-image:radial-gradient(circle at var(--sx,50%) var(--sy,20%),#000 0,transparent 70%)}' +
+        '#spdFx{background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,0) 0deg 3deg,rgba(255,255,255,.22) 4deg 4.6deg);-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 38%,#000 85%);mask-image:radial-gradient(circle at 50% 50%,transparent 38%,#000 85%)}';
+      document.head.appendChild(st);
+      S.rays = document.createElement('div'); S.rays.id = 'godRays'; S.fx = document.createElement('div'); S.fx.id = 'spdFx';
+      $('app').appendChild(S.rays); $('app').appendChild(S.fx);
+    },
+    emit(x, z, vx, vz) {
+      const s = S.p[S.i++ % S.p.length], u = s.userData; u.t = 0; u.life = 1.1 + Math.random() * 0.5; u.vx = vx * 0.3 + (Math.random() - 0.5) * 1.2; u.vz = vz * 0.3 + (Math.random() - 0.5) * 1.2; u.s0 = 1.2 + Math.random() * 0.6;
+      s.position.set(x, groundAt(x, z) + 0.35, z); s.scale.set(u.s0, u.s0, 1); s.visible = true; s.material.opacity = 0.5;
+    },
+    update(dt) {
+      for (const s of S.p) { const u = s.userData; if (!s.visible) continue; u.t += dt; const k = u.t / u.life; if (k >= 1) { s.visible = false; continue; } s.position.x += u.vx * dt; s.position.z += u.vz * dt; s.position.y += 0.9 * dt; const sc = u.s0 * (1 + 3.2 * k); s.scale.set(sc, sc, 1); s.material.opacity = 0.5 * (1 - k) * (k < 0.1 ? k * 10 : 1); }
+      const v = cur;
+      if (v && !pl.foot && mode === 'play') {
+        const fx = Math.sin(v.h), fz = Math.cos(v.h), rx = -fz, rz = fx, sp = Math.abs(v.speed), slip = Math.abs(v.vx * rx + v.vz * rz);
+        const on = sp > 5 && ((inp.H && sp > 7) || slip > 3.2 || (v.hp != null && v.hp < 15 && sp > 8 && false));
+        if (on) { S.acc += dt; while (S.acc > 0.05) { S.acc -= 0.05; for (const sd of [-1, 1]) api.emit(v.x - fx * v.l * 0.33 + rx * sd * v.w * 0.4, v.z - fz * v.l * 0.33 + rz * sd * v.w * 0.4, -v.vx, -v.vz); } } else S.acc = 0;
+        S.fx.style.opacity = String(clamp((sp - 24) / 16, 0, 1) * 0.55 + (v.nit ? 0.3 : 0));
+      } else S.fx.style.opacity = '0';
+      /* quyosh nurlari */
+      let o = 0;
+      if (mode === 'play' && !(ENV.ov > 0.5 || ENV.rn > 0 || ENV.fg > 0.3)) {
+        const el = SUNDIR.y; if (ENV.nt < 0.35 && el < 0.62) {
+          S.sv.copy(sunGlow.position).project(camera);
+          if (S.sv.z < 1 && Math.abs(S.sv.x) < 1.4 && Math.abs(S.sv.y) < 1.4) { S.rays.style.setProperty('--sx', ((S.sv.x + 1) * 50) + '%'); S.rays.style.setProperty('--sy', ((1 - S.sv.y) * 50) + '%'); o = clamp((0.62 - el) * 2.2, 0, 0.8) * clamp(1.5 - Math.hypot(S.sv.x, S.sv.y), 0, 1); }
+        }
+      }
+      S.rays.style.opacity = String(o);
+    }
+  };
+  return api;
+})();
+try { V24.build(); } catch (e) { V24.err = e; }
+
+window.__DBG = { V24, V23, NAV: () => NAV, navTarget, newVeh, place, setWanted, enterVeh, CARS, peds: () => peds, wanted: () => wanted, V21, V19, groundAt, TOW: () => TOW, vehs: () => vehs, pl: () => pl, cur: () => cur, GH: () => GH, streetName, addMoney };
 
 /* ---------- first launch ---------- */
 function buildWelcome() {
